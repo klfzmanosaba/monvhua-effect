@@ -208,9 +208,9 @@ public class PaintPaperItem extends Item {
         java.util.Map<PaintOverlayStore.FaceKey, int[]> changedFaces = new java.util.LinkedHashMap<>();
         int[] source = image.pixels();
         for (int imageY = 0; imageY < targetHeight; imageY++) {
-            int rotatedY = imageY * rotatedHeight / targetHeight;
+            int rotatedY = targetHeight == rotatedHeight ? imageY : (int) ((long) imageY * rotatedHeight / targetHeight);
             for (int imageX = 0; imageX < targetWidth; imageX++) {
-                int rotatedX = imageX * rotatedWidth / targetWidth;
+                int rotatedX = targetWidth == rotatedWidth ? imageX : (int) ((long) imageX * rotatedWidth / targetWidth);
                 int sourceX;
                 int sourceY;
                 switch (rotation) {

@@ -491,7 +491,9 @@ public final class PaintOverlayFeature {
             }
             int[] pixels = new int[upload.width() * upload.height()];
             image.getRGB(0, 0, upload.width(), upload.height(), pixels, 0, upload.width());
-            return new ImportedPaperDecodeResult(null, pixels);
+            PaintPaperImageScaler.ScaledImage scaled = PaintPaperImageScaler.scaleForPlacement(pixels,
+                    upload.width(), upload.height(), upload.targetWidth(), upload.targetHeight(), upload.rotation());
+            return new ImportedPaperDecodeResult(null, scaled);
         } catch (IOException | NoSuchAlgorithmException e) {
             return ImportedPaperDecodeResult.error("图片解码失败");
         }
@@ -508,8 +510,9 @@ public final class PaintOverlayFeature {
             sendImportedPaperResult(player, upload.imageId(), false, "放置目标已失效");
             return;
         }
+        PaintPaperImageScaler.ScaledImage scaled = result.image();
         PaintPaperStore.ImportedImage image = new PaintPaperStore.ImportedImage(
-                upload.imageId(), upload.name(), upload.width(), upload.height(), result.pixels());
+                upload.imageId(), upload.name(), scaled.width(), scaled.height(), scaled.pixels());
         if (!PaintPaperItem.placeImportedImage(world, player, image, upload.pos(), upload.face(), upload.microX(), upload.microY(),
                 upload.targetWidth(), upload.targetHeight(), upload.rotation())) {
             sendImportedPaperResult(player, upload.imageId(), false, "图片没有可放置的像素或目标无效");
@@ -601,8 +604,10 @@ public final class PaintOverlayFeature {
         private long createdAt() { return createdAt; }
     }
 
-    private record ImportedPaperDecodeResult(String error, int[] pixels) {
-        private static ImportedPaperDecodeResult error(String message) { return new ImportedPaperDecodeResult(message, new int[0]); }
+    private record ImportedPaperDecodeResult(String error, PaintPaperImageScaler.ScaledImage image) {
+        private static ImportedPaperDecodeResult error(String message) {
+            return new ImportedPaperDecodeResult(message, null);
+        }
     }
 
     private static ItemStack findImportedImagePaper(ServerPlayer player) {

@@ -18,6 +18,15 @@ public final class PaintSurface {
                 right.getZ() * blockU + down.getZ() * blockV);
     }
 
+    public static MicroAnchor normalizeAnchor(BlockPos origin, Direction face, int microX, int microY) {
+        int size = PaintOverlayStore.SIZE;
+        BlockPos pos = blockAt(origin, face, Math.floorDiv(microX, size), Math.floorDiv(microY, size));
+        return new MicroAnchor(pos, Math.floorMod(microX, size), Math.floorMod(microY, size));
+    }
+
+    public record MicroAnchor(BlockPos pos, int microX, int microY) {
+    }
+
     public static Vec3 point(BlockPos pos, Direction face, int microU, int microV, double microStep, double offset) {
         double u = microU * microStep;
         double v = microV * microStep;

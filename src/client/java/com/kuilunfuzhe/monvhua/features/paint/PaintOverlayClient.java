@@ -22,6 +22,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -85,6 +86,7 @@ public final class PaintOverlayClient {
     private static final int MAX_FRAME_PAINT_VERTICES = 180_000;
     private static final int DENSE_CHUNK_VERTEX_THRESHOLD = 24_000;
     private static final double EDITOR_RAY_DISTANCE = 64.0D;
+    private static final double PAPER_PLACEMENT_DISTANCE_SQUARED = 64.0D * 64.0D;
     private static final int REPEATED_STROKE_SKIP_CALLS = 1;
     private static final int MAX_EDITOR_HISTORY = 64;
     private static final long EDITOR_HISTORY_CLOSE_DELAY_MS = 160L;
@@ -635,7 +637,7 @@ public final class PaintOverlayClient {
             return;
         }
         Matrix4f matrix = context.matrixStack().last().pose();
-        VertexConsumer vertices = context.consumers().getBuffer(PaintRenderLayers.paintOverlay());
+        VertexConsumer vertices = context.consumers().getBuffer(PaintRenderLayers.blockPaint());
         List<VisibleChunk> visibleChunks = new ArrayList<>();
 
         for (ChunkMesh mesh : CHUNK_MESHES.values()) {
@@ -708,8 +710,7 @@ public final class PaintOverlayClient {
                 .thenComparingInt(face -> face.key().pos().getZ()));
         for (VisibleTextureFace visible : visibleFaces) {
             TextureFace textureFace = visible.textureFace();
-            VertexConsumer vertices = context.consumers().getBuffer(
-                    net.minecraft.client.renderer.RenderType.entityTranslucent(textureFace.page().textureId()));
+            VertexConsumer vertices = context.consumers().getBuffer(textureFace.page().renderLayer);
             appendTextureFaceQuad(vertices, matrix, camera, visible.key(), textureFace);
         }
     }
@@ -752,7 +753,7 @@ public final class PaintOverlayClient {
         boolean valid = rectangle != null && isImportedPaperPlacementValid(Minecraft.getInstance(), preview, rectangle);
         float pulse = (float) (0.46D + 0.22D * Math.sin(System.currentTimeMillis() / 260.0D));
         int alpha = Mth.clamp((int) ((valid ? pulse : 0.32F) * 255.0F), 28, 190);
-        VertexConsumer vertices = context.consumers().getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(texture.textureId()));
+        VertexConsumer vertices = context.consumers().getBuffer(texture.renderLayer());
         if (rectangle == null) {
             return;
         }
@@ -784,7 +785,8 @@ public final class PaintOverlayClient {
     }
 
     private static boolean isImportedPaperPlacementValid(Minecraft client, ImportedPaperPreview preview, PaperRectangle rectangle) {
-        if (client == null || client.level == null) {
+        PaintSurface.MicroAnchor anchor = PaintSurface.normalizeAnchor(preview.pos(), preview.face(), rectangle.microX(), rectangle.microY());
+        if (!isValidPaperAnchor(client, anchor)) {
             return false;
         }
         int minBlockX = Math.floorDiv(rectangle.microX(), PaintOverlayStore.SIZE);
@@ -813,7 +815,6 @@ public final class PaintOverlayClient {
         int red = valid ? 255 : 255;
         int green = valid ? 255 : 86;
         int blue = valid ? 255 : 86;
-        // Entity translucent is a QUADS layer: exactly four vertices form one image fragment.
         switch (Math.floorMod(rotation, 4)) {
             case 1 -> {
                 appendImportedPaperVertex(vertices, matrix, camera, p00, normal, v0, 1.0F - u0, red, green, blue, alpha);
@@ -2494,7 +2495,7 @@ public final class PaintOverlayClient {
             return false;
         }
         BlockHitResult hit = crosshairBlockHit(client);
-        if (hit == null || !isValidPaperTarget(client, hit)) {
+        if (hit == null || !isValidPaperTarget(client, hit.getBlockPos())) {
             return true;
         }
         int[] pixel = PaintBrushItem.getPixel(hit.getLocation(), hit.getBlockPos(), hit.getDirection());
@@ -2513,12 +2514,18 @@ public final class PaintOverlayClient {
             client.player.displayClientMessage(Component.literal("目标矩形超过图片原始尺寸"), true);
             return true;
         }
-        localPaperUpload = new LocalPaperUpload(localImportedPaper, importedPaperPreview.pos(), importedPaperPreview.face(),
-                rectangle.microX(), rectangle.microY(), rectangle.width(), rectangle.height(), 0, false);
+        Direction face = importedPaperPreview.face();
+        PaintSurface.MicroAnchor anchor = PaintSurface.normalizeAnchor(importedPaperPreview.pos(), face, rectangle.microX(), rectangle.microY());
+        if (!isValidPaperAnchor(client, anchor)) {
+            client.player.displayClientMessage(Component.literal("画纸放置目标无效"), true);
+            return true;
+        }
+        localPaperUpload = new LocalPaperUpload(localImportedPaper, anchor.pos(), face,
+                anchor.microX(), anchor.microY(), rectangle.width(), rectangle.height(), 0, false);
         SafeClientNetworking.send(new PaintOverlayPackets.PlaceImportedPaperBeginC2S(
                 imageId, localImportedPaper.name(), localImportedPaper.width(), localImportedPaper.height(),
-                localImportedPaper.pngBytes().length, localImportedPaper.sha256(), importedPaperPreview.pos(), importedPaperPreview.face(),
-                rectangle.microX(), rectangle.microY(), rectangle.width(), rectangle.height(), importedPaperPreview.rotation()));
+                localImportedPaper.pngBytes().length, localImportedPaper.sha256(), anchor.pos(), face,
+                anchor.microX(), anchor.microY(), rectangle.width(), rectangle.height(), importedPaperPreview.rotation()));
         return true;
     }
 
@@ -2630,12 +2637,14 @@ public final class PaintOverlayClient {
         }
     }
 
-    private static boolean isValidPaperTarget(Minecraft client, BlockHitResult hit) {
-        if (client.level == null || hit == null) {
-            return false;
-        }
-        BlockPos pos = hit.getBlockPos();
-        return client.level.getBlockState(pos).getBlock() != ModBlocks.DRAWING_BOARD
+    private static boolean isValidPaperAnchor(Minecraft client, PaintSurface.MicroAnchor anchor) {
+        return client != null && client.player != null && isValidPaperTarget(client, anchor.pos())
+                && Vec3.atCenterOf(anchor.pos()).distanceToSqr(client.player.getEyePosition()) <= PAPER_PLACEMENT_DISTANCE_SQUARED;
+    }
+
+    private static boolean isValidPaperTarget(Minecraft client, BlockPos pos) {
+        return client.level != null && !client.level.isEmptyBlock(pos)
+                && client.level.getBlockState(pos).getBlock() != ModBlocks.DRAWING_BOARD
                 && client.level.getBlockState(pos).getBlock() != PaintItems.PAINT_BUCKET_BLOCK
                 && PaintOverlayFeature.canPlacePaint(client.level, pos);
     }
@@ -3479,6 +3488,7 @@ public final class PaintOverlayClient {
         private final NativeImage image;
         private final DynamicTexture texture;
         private final ResourceLocation textureId;
+        private final RenderType renderLayer;
         private final boolean[] slots = new boolean[TEXTURE_ATLAS_SLOT_COUNT];
         private int usedSlots;
 
@@ -3486,6 +3496,7 @@ public final class PaintOverlayClient {
             this.image = image;
             this.texture = texture;
             this.textureId = textureId;
+            this.renderLayer = PaintRenderLayers.blockPaint(textureId);
         }
 
         private int allocateSlot() {
@@ -3579,7 +3590,10 @@ public final class PaintOverlayClient {
         }
     }
 
-    private record ImportedPaperTexture(UUID imageId, int width, int height, ResourceLocation textureId) {
+    private record ImportedPaperTexture(UUID imageId, int width, int height, ResourceLocation textureId, RenderType renderLayer) {
+        private ImportedPaperTexture(UUID imageId, int width, int height, ResourceLocation textureId) {
+            this(imageId, width, height, textureId, PaintRenderLayers.blockPaint(textureId));
+        }
     }
 
     private record LocalImportedPaper(UUID id, String name, int width, int height, byte[] pngBytes, byte[] sha256,
