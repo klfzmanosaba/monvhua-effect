@@ -269,8 +269,14 @@ public final class CarryPoseModelApplier {
 			return;
 		}
 
+		boolean dragPose = CarryPoseClientState.isDragCarried(entityId);
+		if (!dragPose && carried == client.player) {
+			CarriedPlayerViewState.updatePrincessHeadViewRotationFromLocalView(carried, carrier);
+			return;
+		}
+
 		float tickProgress = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		if (CarryAttachmentRenderState.isRenderingAttachedCarriedEntity()) {
+		if (!dragPose || CarryAttachmentRenderState.isRenderingAttachedCarriedEntity()) {
 			CarriedPlayerViewState.updateHeadViewRotationFromWorldView(carried, carrier, tickProgress);
 			return;
 		}

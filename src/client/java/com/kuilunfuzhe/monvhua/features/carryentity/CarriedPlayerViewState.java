@@ -22,8 +22,8 @@ public final class CarriedPlayerViewState {
 	 * Updates the carried player's local view offsets and writes the equivalent world yaw/pitch back to the entity.
 	 *
 	 * <p>The camera starts from the carried model's full base head orientation, including roll, then applies the
-	 * configured view center and finally these local yaw/pitch offsets. The stored local offsets are kept in the same
-	 * domain for both the model head and the carried camera path, so the visual head and actual ray stay synchronized.</p>
+	 * configured view center and finally these local yaw/pitch offsets. The model head uses these same offsets for
+	 * a bounded visual look response.</p>
 	 */
 	public static void updateLocalViewRotation(Entity carried, Entity carrier, float tickProgress) {
 		ensureLocalInitialized(carried, carrier);
@@ -72,7 +72,17 @@ public final class CarriedPlayerViewState {
 			clearHeadViewRotation(carried.getId());
 			return;
 		}
-		updateHeadViewRotationFromWorldView(carried.getId(), carrier, carried, tickProgress, carried.getYRot(), carried.getXRot());
+		setHeadViewRotation(carried.getId(), CarryAttachedRenderMath.getCarriedHeadModelRotationForWorldView(
+				carrier, carried, tickProgress, carried.getYRot(), carried.getXRot()));
+	}
+
+	static void updatePrincessHeadViewRotationFromLocalView(Entity carried, Entity carrier) {
+		ensureLocalInitialized(carried, carrier);
+		if (CarryPoseTuning.CARRIED_FIXED_VIEW_ENABLED) {
+			clearHeadViewRotation(carried.getId());
+			return;
+		}
+		setHeadViewRotation(carried.getId(), CarryAttachedRenderMath.getPrincessHeadRotationForLocalView(localViewYawDegrees, localViewPitchDegrees));
 	}
 
 	private static void ensureLocalInitialized(Entity carried, Entity carrier) {
@@ -100,7 +110,11 @@ public final class CarriedPlayerViewState {
 			clearHeadViewRotation(carried.getId());
 			return;
 		}
-		updateHeadViewRotation(carried.getId(), localViewYawDegrees, localViewPitchDegrees);
+		if (CarryPoseClientState.isDragCarried(carried.getId())) {
+			updateDragHeadViewRotation(carried.getId(), localViewYawDegrees, localViewPitchDegrees);
+		} else {
+			setHeadViewRotation(carried.getId(), CarryAttachedRenderMath.getPrincessHeadRotationForLocalView(localViewYawDegrees, localViewPitchDegrees));
+		}
 	}
 
 	private static void clearHeadViewRotation(int entityId) {
@@ -119,32 +133,17 @@ public final class CarriedPlayerViewState {
 		carried.xRotO = pitchDegrees;
 	}
 
-	private static void updateHeadViewRotationFromWorldView(int entityId, Entity carrier, Entity carried, float tickProgress, float yawDegrees, float pitchDegrees) {
-		CarryAttachedRenderMath.HeadModelRotation headRotation = CarryAttachedRenderMath.getCarriedHeadModelRotationForWorldView(
-				carrier,
-				carried,
-				tickProgress,
-				yawDegrees,
-				pitchDegrees
-		);
+	private static void setHeadViewRotation(int entityId, CarryAttachedRenderMath.HeadModelRotation headRotation) {
 		headInitialized = true;
 		headCarriedEntityId = entityId;
 		headYawRadians = headRotation.yawRadians();
 		headPitchRadians = headRotation.pitchRadians();
 	}
 
-	private static void updateHeadViewRotation(int entityId, float headLocalYawDegrees, float headLocalPitchDegrees) {
-		float baseHeadYaw = CarryPoseClientState.isDragCarried(entityId)
-				? CarryPoseTuning.DRAG_HEAD_YAW
-				: CarryPoseTuning.HEAD_YAW + CarryPoseTuning.CUSTOM_HEAD_YAW;
-		float baseHeadPitch = CarryPoseClientState.isDragCarried(entityId)
-				? CarryPoseTuning.DRAG_HEAD_PITCH
-				: CarryPoseTuning.HEAD_PITCH + CarryPoseTuning.CUSTOM_HEAD_PITCH;
-
-		headInitialized = true;
-		headCarriedEntityId = entityId;
-		headYawRadians = baseHeadYaw + (float) Math.toRadians(headLocalYawDegrees * CarryPoseTuning.CARRIED_HEAD_VIEW_YAW_SCALE * CarryPoseTuning.CARRIED_HEAD_VIEW_YAW_DIRECTION);
-		headPitchRadians = baseHeadPitch + (float) Math.toRadians(headLocalPitchDegrees * CarryPoseTuning.CARRIED_HEAD_VIEW_PITCH_SCALE * CarryPoseTuning.CARRIED_HEAD_VIEW_PITCH_DIRECTION);
+	private static void updateDragHeadViewRotation(int entityId, float headLocalYawDegrees, float headLocalPitchDegrees) {
+		float yaw = CarryPoseTuning.DRAG_HEAD_YAW + (float) Math.toRadians(headLocalYawDegrees * CarryPoseTuning.CARRIED_HEAD_VIEW_YAW_SCALE * CarryPoseTuning.CARRIED_HEAD_VIEW_YAW_DIRECTION);
+		float pitch = CarryPoseTuning.DRAG_HEAD_PITCH + (float) Math.toRadians(headLocalPitchDegrees * CarryPoseTuning.CARRIED_HEAD_VIEW_PITCH_SCALE * CarryPoseTuning.CARRIED_HEAD_VIEW_PITCH_DIRECTION);
+		setHeadViewRotation(entityId, new CarryAttachedRenderMath.HeadModelRotation(yaw, pitch));
 	}
 
 	public static boolean shouldApplyHeadViewRotation(int entityId) {

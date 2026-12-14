@@ -79,7 +79,7 @@ public abstract class FirstPersonCarrierAttachedEntityRenderMixin {
 		if (firstPersonSelfCarried) {
 			CarryAttachmentRenderState.beginFirstPersonSelfCarriedEntityRender(carried.getId());
 		} else {
-			CarryAttachmentRenderState.beginAttachedCarriedEntityRender(carried.getId());
+			CarryAttachmentRenderState.beginAttachedCarriedEntityRender(carried);
 		}
 		try {
 			if (!CarryDragSkeletalRenderer.renderIfDragCarried(carried, matrices, vertexConsumers, light, firstPersonSelfCarried)

@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -44,6 +45,13 @@ public final class CarryAttachedRenderMath {
 	public static final float DRAG_CARRIED_MODEL_ROTATION_Y_DEGREES = 0.0002F;
 	public static final float DRAG_CARRIED_MODEL_ROTATION_Z_DEGREES = -179.9999F;
 	public static final float DRAG_CARRIED_MODEL_FACE_AXIS_FIX_X_DEGREES = 180.0F;
+	private static final float ANIMAL_ARM_HEIGHT = 1.28F;
+	private static final float ANIMAL_ARM_REACH = 0.35F;
+	private static final float ANIMAL_TORSO_HEIGHT_FRACTION = 0.65F;
+	private static final float ANIMAL_WIDTH_CLEARANCE_FRACTION = 0.25F;
+	private static final float ANIMAL_SIDEWAYS_YAW_DEGREES = 90.0F;
+	private static final float PRINCESS_HEAD_YAW_LIMIT_RADIANS = (float) Math.toRadians(35.0F);
+	private static final float PRINCESS_HEAD_PITCH_LIMIT_RADIANS = (float) Math.toRadians(30.0F);
 
 	// 沿被抱者“头 -> 脚 / 脚 -> 头”身体长轴的摄像机偏移，单位：方块；用于把第一人称原点推到头部附近。
 	// 注意：这里不直接放到局部 Y，因为当前渲染矩阵里局部 Y 的移动轨迹会垂直于身体长轴。
@@ -89,9 +97,28 @@ public final class CarryAttachedRenderMath {
 	}
 
 	public static void applyAttachedTransform(PoseStack matrices, Entity carrier, Entity carried) {
+		if (usesAnimalAttachment(carried)) {
+			float carrierScale = carrier == null ? 1.0F : getEntityHeightScale(carrier);
+			applyAnimalAttachment(matrices, carrierScale, carried.getBbWidth(), carried.getBbHeight());
+			return;
+		}
 		matrices.translate(getAttachedCarriedX(carrier, carried), getAttachedCarriedY(carrier, carried), ATTACHED_CARRIED_Z);
 		matrices.mulPose(Axis.YP.rotationDegrees(ATTACHED_CARRIED_YAW_DEGREES));
 		applyCarriedPoseAdjustment(matrices, isDragCarried(carried));
+	}
+
+	static boolean usesAnimalAttachment(Entity carried) {
+		return carried instanceof Animal && !isDragCarried(carried);
+	}
+
+	static void applyAnimalAttachment(PoseStack matrices, float carrierScale, float animalWidth, float animalHeight) {
+		// The vanilla animal renderer starts at its feet. Center the torso across the carrier's arms.
+		float feetHeight = Math.max(0.0F, ANIMAL_ARM_HEIGHT * carrierScale - animalHeight * ANIMAL_TORSO_HEIGHT_FRACTION);
+		float forwardReach = ANIMAL_ARM_REACH * carrierScale + animalWidth * ANIMAL_WIDTH_CLEARANCE_FRACTION;
+		matrices.translate(0.0F, feetHeight, -forwardReach);
+		matrices.mulPose(Axis.YP.rotationDegrees(ATTACHED_CARRIED_YAW_DEGREES));
+		applyCarriedPoseAdjustment(matrices, false);
+		matrices.mulPose(Axis.YP.rotationDegrees(ANIMAL_SIDEWAYS_YAW_DEGREES));
 	}
 
 	public static float getAttachedCarriedX(Entity carrier, Entity carried) {
@@ -314,6 +341,10 @@ public final class CarryAttachedRenderMath {
 	}
 
 	public static HeadModelRotation getCarriedHeadModelRotationForWorldView(Entity carrier, Entity carried, float tickProgress, float viewYawDegrees, float viewPitchDegrees) {
+		if (!isDragCarried(carried)) {
+			PoseStack viewCenter = createConfiguredCarriedViewMatrix(carrier, carried, tickProgress, 0.0F, 0.0F);
+			return getPrincessHeadRotationForWorldView(viewCenter.last().pose(), viewYawDegrees, viewPitchDegrees);
+		}
 		Vector4f worldForward = getWorldForwardVector(viewYawDegrees, viewPitchDegrees);
 
 		Matrix4f inverseHeadParentMatrix = new Matrix4f(createCarriedRenderedHeadParentMatrix(carrier, carried, tickProgress).last().pose()).invert();
@@ -324,6 +355,29 @@ public final class CarryAttachedRenderMath {
 		float localHorizontalLength = Mth.sqrt(localForward.x * localForward.x + localForward.z * localForward.z);
 		float headPitchRadians = (float) Math.atan2(localForward.y, localHorizontalLength);
 		return new HeadModelRotation(headYawRadians, headPitchRadians);
+	}
+
+	static HeadModelRotation getPrincessHeadRotationForWorldView(Matrix4f viewCenter, float viewYawDegrees, float viewPitchDegrees) {
+		Vector4f worldForward = getWorldForwardVector(viewYawDegrees, viewPitchDegrees);
+		Vector3f localForward = new Matrix4f(viewCenter).transpose().transformDirection(
+				worldForward.x, worldForward.y, worldForward.z, new Vector3f());
+		return getPrincessHeadRotation(localForward.x, localForward.y);
+	}
+
+	static HeadModelRotation getPrincessHeadRotationForLocalView(float localYawDegrees, float localPitchDegrees) {
+		float yaw = (float) Math.toRadians(localYawDegrees);
+		float pitch = (float) Math.toRadians(localPitchDegrees);
+		return getPrincessHeadRotation(-Mth.sin(yaw) * Mth.cos(pitch), Mth.sin(pitch));
+	}
+
+	private static HeadModelRotation getPrincessHeadRotation(float localX, float localY) {
+		// Project onto the camera axes to keep the model continuous through vertical and rearward views.
+		float yaw = -localX * CarryPoseTuning.CARRIED_HEAD_VIEW_YAW_SCALE * CarryPoseTuning.CARRIED_HEAD_VIEW_YAW_DIRECTION;
+		float pitch = localY * CarryPoseTuning.CARRIED_HEAD_VIEW_PITCH_SCALE * CarryPoseTuning.CARRIED_HEAD_VIEW_PITCH_DIRECTION;
+		return new HeadModelRotation(
+				getCarriedBaseHeadYaw(null) + Mth.clamp(yaw, -1.0F, 1.0F) * PRINCESS_HEAD_YAW_LIMIT_RADIANS,
+				getCarriedBaseHeadPitch(null) + Mth.clamp(pitch, -1.0F, 1.0F) * PRINCESS_HEAD_PITCH_LIMIT_RADIANS
+		);
 	}
 
 	private static PoseStack createCarriedViewMatrix(Entity carrier, Entity carried, float tickProgress, float baseHeadYawRadians, float baseHeadPitchRadians, float baseHeadRollRadians, float centerYawDegrees, float centerPitchDegrees, float localYawDegrees, float localPitchDegrees) {

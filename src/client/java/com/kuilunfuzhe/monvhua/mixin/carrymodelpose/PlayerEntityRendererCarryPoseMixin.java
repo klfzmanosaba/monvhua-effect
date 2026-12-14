@@ -170,7 +170,7 @@ public abstract class PlayerEntityRendererCarryPoseMixin {
 	@Unique
 	private static boolean monvhua$shouldUseCarriedTransform(LivingEntityRenderState state) {
 		if (CarryAttachmentRenderState.isRenderingAttachedCarriedEntity()) {
-			return true;
+			return !CarryAttachmentRenderState.isRenderingAnimalAttachment();
 		}
 		return state instanceof PlayerRenderState playerState && CarryPoseClientState.isCarried(playerState.id);
 	}
