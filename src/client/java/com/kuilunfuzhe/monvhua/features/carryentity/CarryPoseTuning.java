@@ -259,11 +259,11 @@ public final class CarryPoseTuning {
 	public static float CARRIED_VIEW_CENTER_YAW_OFFSET_DEGREES = 0F;//-135.0F;
 	// 被抱者第一人称视角限制中心相对基础头部世界朝向的上下偏移，单位：度；正负方向按游戏内效果微调。
 	public static float CARRIED_VIEW_CENTER_PITCH_OFFSET_DEGREES = 0F;// 45.0F;
-	// 被抱者第一人称视角相对“被抱模型头部基础朝向”的左右可转范围，单位：度。
+	// For free princess view, 180 degrees allows a full turn. Lower limits bound the yaw offset.
 	public static float CARRIED_VIEW_YAW_LIMIT_DEGREES = 180.0F;
-	// 被抱者第一人称视角相对“被抱模型头部基础朝向”的向上可转范围，单位：度。
+	// For free princess view, 90 degrees allows looking straight up. Lower limits bound the pitch offset.
 	public static float CARRIED_VIEW_PITCH_UP_LIMIT_DEGREES = 90.0F;
-	// 被抱者第一人称视角相对“被抱模型头部基础朝向”的向下可转范围，单位：度。
+	// For free princess view, 90 degrees allows looking straight down. Lower limits bound the pitch offset.
 	public static float CARRIED_VIEW_PITCH_DOWN_LIMIT_DEGREES = 90.0F;
 	// 被抱者视角左右转动同步到额外模型头部 yaw 的比例；1.0 = 完全同步，0.5 = 只同步一半。
 	public static float CARRIED_HEAD_VIEW_YAW_SCALE = 1.0F;

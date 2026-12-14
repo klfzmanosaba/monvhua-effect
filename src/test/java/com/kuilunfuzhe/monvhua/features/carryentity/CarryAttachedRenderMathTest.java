@@ -16,22 +16,76 @@ class CarryAttachedRenderMathTest {
 	private static final float NEUTRAL_PITCH = 22.4072F;
 
 	@Test
-	void shortTurnsMatchBetweenLocalViewAndWorldViewInTheRolledCameraFrame() {
+	void legacyWorldViewStillProjectsShortTurnsFromTheRolledCameraFrame() {
 		Matrix4f center = cameraCenter(0.0F);
-		var neutral = CarryAttachedRenderMath.getPrincessHeadRotationForLocalView(0.0F, 0.0F);
+		var neutral = CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(0.0F, 0.0F);
 		assertEquals(CarryAttachedRenderMath.getCarriedBaseHeadYaw(null), neutral.yawRadians());
 		assertEquals(CarryAttachedRenderMath.getCarriedBaseHeadPitch(null), neutral.pitchRadians());
 
 		for (float direction : new float[]{-1.0F, 1.0F}) {
 			float yaw = direction * 25.0F;
 			float pitch = direction * 15.0F;
-			var local = CarryAttachedRenderMath.getPrincessHeadRotationForLocalView(yaw, pitch);
+			var local = CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(-yaw, -pitch);
 			var remote = remoteHead(center, yaw, pitch);
 			assertEquals(local.yawRadians(), remote.yawRadians(), 0.0005F);
 			assertEquals(local.pitchRadians(), remote.pitchRadians(), 0.0005F);
 			assertTrue(direction * (neutral.yawRadians() - local.yawRadians()) > radians(10.0F));
 			assertTrue(direction * (neutral.pitchRadians() - local.pitchRadians()) > radians(5.0F));
 		}
+	}
+
+	@Test
+	void princessFreeViewOffsetsUseWorldYawAndPitchAroundTheLegacyNeutralView() {
+		var neutral = CarryAttachedRenderMath.getWorldViewRotation(cameraCenter(0.0F));
+		assertEquals(NEUTRAL_YAW, neutral.yawDegrees(), 0.0001F);
+		assertEquals(NEUTRAL_PITCH, neutral.pitchDegrees(), 0.0001F);
+		assertEquals(neutral, CarryAttachedRenderMath.applyPrincessViewOffset(neutral, 0.0F, 0.0F));
+
+		var turned = CarryAttachedRenderMath.getWorldViewRotation(cameraCenter(90.0F));
+		for (float yawOffset : new float[]{0.0F, -90.0F, 90.0F}) {
+			var view = CarryAttachedRenderMath.applyPrincessViewOffset(turned, yawOffset, 0.0F);
+			assertEquals(0.0F, Mth.wrapDegrees(view.yawDegrees() - neutral.yawDegrees() - 90.0F - yawOffset), 0.0001F);
+			assertEquals(neutral.pitchDegrees(), view.pitchDegrees(), 0.0001F);
+		}
+		var view = CarryAttachedRenderMath.applyPrincessViewOffset(turned, 0.0F, 30.0F);
+		assertEquals(turned.yawDegrees(), view.yawDegrees());
+		assertEquals(neutral.pitchDegrees() + 30.0F, view.pitchDegrees(), 0.0001F);
+	}
+
+	@Test
+	void princessFreeViewContinuesPastRearwardYawAndRecoversFromVerticalPitch() {
+		var center = new CarryAttachedRenderMath.WorldViewRotation(NEUTRAL_YAW, NEUTRAL_PITCH);
+		float yawBefore = CarriedPlayerViewState.limitPrincessYaw(179.0F);
+		float yawAfter = CarriedPlayerViewState.limitPrincessYaw(yawBefore + 20.0F);
+		var before = CarryAttachedRenderMath.applyPrincessViewOffset(center, yawBefore, 0.0F);
+		var after = CarryAttachedRenderMath.applyPrincessViewOffset(center, yawAfter, 0.0F);
+		assertEquals(20.0F, Mth.wrapDegrees(after.yawDegrees() - before.yawDegrees()), 0.0001F);
+
+		float top = CarriedPlayerViewState.limitPrincessPitch(center.pitchDegrees(), -500.0F);
+		float bottom = CarriedPlayerViewState.limitPrincessPitch(center.pitchDegrees(), 500.0F);
+		assertEquals(-90.0F, CarryAttachedRenderMath.applyPrincessViewOffset(center, yawAfter, top).pitchDegrees(), 0.0001F);
+		assertEquals(90.0F, CarryAttachedRenderMath.applyPrincessViewOffset(center, yawAfter, bottom).pitchDegrees(), 0.0001F);
+		var recovered = CarryAttachedRenderMath.applyPrincessViewOffset(center, yawAfter, top + 3.0F);
+		assertEquals(-87.0F, recovered.pitchDegrees(), 0.0001F);
+		assertEquals(after.yawDegrees(), recovered.yawDegrees());
+	}
+
+	@Test
+	void princessOffsetsTurnTheVisibleHeadWithTheMouseWithinItsExistingLimits() {
+		var neutral = CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(0.0F, 0.0F);
+		var neutralView = renderedHeadView(neutral);
+		for (float direction : new float[]{-1.0F, 1.0F}) {
+			var turned = CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(direction * 25.0F, 0.0F);
+			assertTrue(direction * Mth.wrapDegrees(renderedHeadView(turned).yawDegrees() - neutralView.yawDegrees()) > 5.0F);
+			var tilted = CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(0.0F, direction * 20.0F);
+			assertTrue(direction * (renderedHeadView(tilted).pitchDegrees() - neutralView.pitchDegrees()) > 5.0F);
+		}
+		var sideways = CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(90.0F, 0.0F);
+		var straightUp = CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(0.0F, -112.4F);
+		assertEquals(radians(35.0F), sideways.yawRadians() - neutral.yawRadians(), 0.0001F);
+		assertEquals(radians(-30.0F), straightUp.pitchRadians() - neutral.pitchRadians(), 0.0001F);
+		assertHeadChangeBelow(CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(179.9F, 0.0F),
+				CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(-179.9F, 0.0F), 0.2F);
 	}
 
 	@Test
@@ -111,6 +165,16 @@ class CarryAttachedRenderMathTest {
 		float worldYaw = (float) Math.toDegrees(Math.atan2(-ray.x, ray.z));
 		float worldPitch = (float) Math.toDegrees(Math.atan2(-ray.y, Math.hypot(ray.x, ray.z)));
 		return CarryAttachedRenderMath.getPrincessHeadRotationForWorldView(center, worldYaw, worldPitch);
+	}
+
+	private static CarryAttachedRenderMath.WorldViewRotation renderedHeadView(CarryAttachedRenderMath.HeadModelRotation head) {
+		PoseStack matrices = new PoseStack();
+		matrices.mulPose(Axis.YP.rotationDegrees(180.0F));
+		CarryAttachedRenderMath.applyAttachedTransform(matrices);
+		CarryAttachedRenderMath.applyCarriedPlayerRenderModelTransform(matrices, 1.0F);
+		CarryAttachedRenderMath.applyCarriedModelHorizontalTransform(matrices, 1.0F);
+		matrices.mulPose(new Quaternionf().rotationZYX(CarryAttachedRenderMath.getCarriedBaseHeadRoll(null), head.yawRadians(), head.pitchRadians()));
+		return CarryAttachedRenderMath.getWorldViewRotation(matrices.last().pose());
 	}
 
 	private static void assertHeadChangeBelow(CarryAttachedRenderMath.HeadModelRotation from,

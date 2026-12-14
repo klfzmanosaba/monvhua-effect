@@ -46,10 +46,12 @@ import com.kuilunfuzhe.monvhua.network.through.ThroughConfigS2CPacket;
 import com.kuilunfuzhe.monvhua.network.through.ThroughStateS2CPacket;
 import com.kuilunfuzhe.monvhua.network.carryentity.CarryPoseSyncS2CPacket;
 import com.kuilunfuzhe.monvhua.network.carryentity.CarryTransformPackets;
+import com.kuilunfuzhe.monvhua.network.carryentity.PrincessHeadViewPackets;
 import com.kuilunfuzhe.monvhua.network.hold_hands.HoldHandsSyncS2CPacket;
 import com.kuilunfuzhe.monvhua.network.action.ActionPackets.*;
 import com.kuilunfuzhe.monvhua.renderer.picturerender.AnchorButtonRenderer;
 import com.kuilunfuzhe.monvhua.renderer.picturerender.BackTextureRenderer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -397,6 +399,11 @@ public class ClientPacketHandler {
         ClientPlayNetworking.registerGlobalReceiver(CarryPoseSyncS2CPacket.ID, (packet, context) -> {
             context.client().execute(() -> CarryPoseClientState.apply(packet));
         });
+
+        ClientPlayNetworking.registerGlobalReceiver(PrincessHeadViewPackets.StateS2C.ID, (packet, context) -> {
+            context.client().execute(() -> CarryPoseClientState.apply(packet));
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(CarryPoseClientState::tickPrincessHeadView);
 
         ClientPlayNetworking.registerGlobalReceiver(HoldHandsSyncS2CPacket.ID, (packet, context) -> {
             context.client().execute(() -> HoldHandsClientState.apply(packet));

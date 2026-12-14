@@ -4,6 +4,8 @@ import com.kuilunfuzhe.monvhua.event.tag_pitch;
 import com.kuilunfuzhe.monvhua.features.floating.floating;
 import com.kuilunfuzhe.monvhua.features.swing.SwingEntity;
 import com.kuilunfuzhe.monvhua.network.carryentity.CarryPoseSyncS2CPacket;
+import com.kuilunfuzhe.monvhua.network.carryentity.PrincessHeadViewPackets;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -15,6 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -67,6 +70,7 @@ public class CarryManager {
 
 	private static final Set<UUID> FALL_DAMAGE_PROCESSING = ConcurrentHashMap.newKeySet();
 	private static final Map<UUID, CarryPoseMode> CARRY_POSE_MODES = new ConcurrentHashMap<>();
+	private static int nextPrincessHeadViewSessionId;
 
 	public static class CarriedEntityData {
 		public final Entity entity;
@@ -78,6 +82,7 @@ public class CarryManager {
 		public final boolean originalEntityInvulnerable;
 		public final boolean originalMobAiDisabled;
 		public final boolean originalServerFloating;
+		private PrincessHeadView princessHeadView;
 
 		public CarriedEntityData(Entity entity) {
 			this(entity, false, false, false,
@@ -182,16 +187,76 @@ public class CarryManager {
 	}
 
 	public static void syncCarryPose(ServerPlayer carrier, Entity carried, boolean active) {
+		CarriedEntityData data = CARRIED_ENTITIES.get(carrier);
+		if (data != null && data.entity == carried) {
+			if (active && getCarryPoseMode(carrier) == CarryPoseMode.PRINCESS && carried instanceof ServerPlayer player
+					&& ServerPlayNetworking.canSend(player, PrincessHeadViewPackets.StateS2C.ID)) {
+				if (data.princessHeadView == null) {
+					data.princessHeadView = new PrincessHeadView(carried.getId(), carrier.getId(), ++nextPrincessHeadViewSessionId);
+				}
+			} else {
+				data.princessHeadView = null;
+			}
+		}
 		MinecraftServer server = carrier.getServer();
 		if (server == null) return;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			sendCarryPose(player, carrier, carried, active);
+			if (active && data != null && data.princessHeadView != null) {
+				sendPrincessHeadView(player, data.princessHeadView.current());
+			}
 		}
 	}
 
 	public static void syncAllCarryPosesTo(ServerPlayer receiver) {
 		for (Map.Entry<ServerPlayer, CarriedEntityData> entry : CARRIED_ENTITIES.entrySet()) {
-			sendCarryPose(receiver, entry.getKey(), entry.getValue().entity, true);
+			CarriedEntityData data = entry.getValue();
+			sendCarryPose(receiver, entry.getKey(), data.entity, true);
+			if (data.princessHeadView != null) {
+				sendPrincessHeadView(receiver, data.princessHeadView.current());
+			}
+		}
+	}
+
+	static void syncTrackedPrincessHeadView(Entity carried, ServerPlayer receiver) {
+		CarriedEntityData data = getCarriedEntityData(carried);
+		if (data != null && data.princessHeadView != null) {
+			sendPrincessHeadView(receiver, data.princessHeadView.current());
+		}
+	}
+
+	public static void receivePrincessHeadView(ServerPlayer sender, PrincessHeadViewPackets.InputC2S packet) {
+		CarriedEntityData data = getCarriedEntityData(sender);
+		if (data != null && data.princessHeadView != null) {
+			data.princessHeadView.receive(packet);
+		}
+	}
+
+	private static CarriedEntityData getCarriedEntityData(Entity carried) {
+		ServerPlayer carrier = getCarrier(carried);
+		if (carrier == null) return null;
+		CarriedEntityData data = CARRIED_ENTITIES.get(carrier);
+		return data != null && data.entity == carried ? data : null;
+	}
+
+	private static void publishPrincessHeadView(ServerPlayer carrier, CarriedEntityData data) {
+		if (data.princessHeadView == null) return;
+		PrincessHeadViewPackets.StateS2C packet = data.princessHeadView.commit();
+		if (packet == null) return;
+		Collection<ServerPlayer> tracking = PlayerLookup.tracking(data.entity);
+		for (ServerPlayer player : tracking) {
+			if (player != data.entity) {
+				sendPrincessHeadView(player, packet);
+			}
+		}
+		if (!tracking.contains(carrier)) {
+			sendPrincessHeadView(carrier, packet);
+		}
+	}
+
+	private static void sendPrincessHeadView(ServerPlayer receiver, PrincessHeadViewPackets.StateS2C packet) {
+		if (ServerPlayNetworking.canSend(receiver, PrincessHeadViewPackets.StateS2C.ID)) {
+			ServerPlayNetworking.send(receiver, packet);
 		}
 	}
 
@@ -350,6 +415,8 @@ public class CarryManager {
 		if (CARRIED_BY.get(carried) != carrier) {
 			return;
 		}
+
+		publishPrincessHeadView(carrier, data);
 
 		if (carried instanceof LivingEntity && shouldDrainCarryExperience(carrier)) {
 			int tickCount = CARRY_STAMINA_TICK_COUNTER.merge(carrier, 1, (oldVal, v) -> oldVal + 1);

@@ -19,52 +19,64 @@ public final class CarriedPlayerViewState {
 	}
 
 	/**
-	 * Updates the carried player's local view offsets and writes the equivalent world yaw/pitch back to the entity.
-	 *
-	 * <p>The camera starts from the carried model's full base head orientation, including roll, then applies the
-	 * configured view center and finally these local yaw/pitch offsets. The model head uses these same offsets for
-	 * a bounded visual look response.</p>
+	 * Refreshes the carried player's world view as the carrier turns, without adding any mouse input.
 	 */
 	public static void updateLocalViewRotation(Entity carried, Entity carrier, float tickProgress) {
-		ensureLocalInitialized(carried, carrier);
-		if (CarryPoseTuning.CARRIED_FIXED_VIEW_ENABLED) {
-			localViewYawDegrees = CarryPoseTuning.CARRIED_FIXED_VIEW_LOCAL_YAW_DEGREES;
-			localViewPitchDegrees = CarryPoseTuning.CARRIED_FIXED_VIEW_LOCAL_PITCH_DEGREES;
-			applyLocalViewRotation(carried, carrier, tickProgress);
-			return;
-		}
-		localViewYawDegrees = Mth.clamp(
-				localViewYawDegrees,
-				-CarryPoseTuning.CARRIED_VIEW_YAW_LIMIT_DEGREES,
-				CarryPoseTuning.CARRIED_VIEW_YAW_LIMIT_DEGREES
-		);
-		localViewPitchDegrees = Mth.clamp(
-				localViewPitchDegrees,
-				-CarryPoseTuning.CARRIED_VIEW_PITCH_UP_LIMIT_DEGREES,
-				CarryPoseTuning.CARRIED_VIEW_PITCH_DOWN_LIMIT_DEGREES
-		);
-		applyLocalViewRotation(carried, carrier, tickProgress);
+		changeLocalViewRotation(carried, carrier, tickProgress, 0.0F, 0.0F);
 	}
 
 	public static void changeLocalViewRotation(Entity carried, Entity carrier, float tickProgress, float yawDeltaDegrees, float pitchDeltaDegrees) {
 		ensureLocalInitialized(carried, carrier);
-		if (CarryPoseTuning.CARRIED_FIXED_VIEW_ENABLED) {
-			localViewYawDegrees = CarryPoseTuning.CARRIED_FIXED_VIEW_LOCAL_YAW_DEGREES;
-			localViewPitchDegrees = CarryPoseTuning.CARRIED_FIXED_VIEW_LOCAL_PITCH_DEGREES;
-			applyLocalViewRotation(carried, carrier, tickProgress);
+		boolean fixedView = CarryPoseTuning.CARRIED_FIXED_VIEW_ENABLED;
+		boolean dragPose = CarryPoseClientState.isDragCarried(carried.getId());
+		if (!fixedView && !dragPose) {
+			CarryAttachedRenderMath.WorldViewRotation center = CarryAttachedRenderMath.getPrincessViewCenterRotation(carrier, carried, tickProgress);
+			localViewYawDegrees = limitPrincessYaw(localViewYawDegrees + yawDeltaDegrees);
+			localViewPitchDegrees = limitPrincessPitch(center.pitchDegrees(), localViewPitchDegrees + pitchDeltaDegrees);
+			CarryAttachedRenderMath.WorldViewRotation world = CarryAttachedRenderMath.applyPrincessViewOffset(center, localViewYawDegrees, localViewPitchDegrees);
+			setEntityViewRotation(carried, world.yawDegrees(), world.pitchDegrees());
+			updatePrincessHeadViewRotationFromOffset(carried.getId(), localViewYawDegrees, localViewPitchDegrees);
 			return;
 		}
-		localViewYawDegrees = Mth.clamp(
-				localViewYawDegrees - yawDeltaDegrees,
-				-CarryPoseTuning.CARRIED_VIEW_YAW_LIMIT_DEGREES,
-				CarryPoseTuning.CARRIED_VIEW_YAW_LIMIT_DEGREES
-		);
-		localViewPitchDegrees = Mth.clamp(
-				localViewPitchDegrees - pitchDeltaDegrees,
-				-CarryPoseTuning.CARRIED_VIEW_PITCH_UP_LIMIT_DEGREES,
-				CarryPoseTuning.CARRIED_VIEW_PITCH_DOWN_LIMIT_DEGREES
-		);
-		applyLocalViewRotation(carried, carrier, tickProgress);
+
+		if (fixedView) {
+			localViewYawDegrees = CarryPoseTuning.CARRIED_FIXED_VIEW_LOCAL_YAW_DEGREES;
+			localViewPitchDegrees = CarryPoseTuning.CARRIED_FIXED_VIEW_LOCAL_PITCH_DEGREES;
+		} else {
+			localViewYawDegrees = Mth.clamp(
+					localViewYawDegrees - yawDeltaDegrees,
+					-CarryPoseTuning.CARRIED_VIEW_YAW_LIMIT_DEGREES,
+					CarryPoseTuning.CARRIED_VIEW_YAW_LIMIT_DEGREES);
+			localViewPitchDegrees = Mth.clamp(
+					localViewPitchDegrees - pitchDeltaDegrees,
+					-CarryPoseTuning.CARRIED_VIEW_PITCH_UP_LIMIT_DEGREES,
+					CarryPoseTuning.CARRIED_VIEW_PITCH_DOWN_LIMIT_DEGREES);
+		}
+		CarryAttachedRenderMath.WorldViewRotation world = CarryAttachedRenderMath.getCarriedLocalViewWorldRotation(
+				carrier, carried, tickProgress, localViewYawDegrees, localViewPitchDegrees);
+		setEntityViewRotation(carried, world.yawDegrees(), world.pitchDegrees());
+		if (fixedView) {
+			clearHeadViewRotation(carried.getId());
+		} else {
+			updateDragHeadViewRotation(carried.getId(), localViewYawDegrees, localViewPitchDegrees);
+		}
+	}
+
+	static float limitPrincessYaw(float yawDegrees) {
+		float limit = CarryPoseTuning.CARRIED_VIEW_YAW_LIMIT_DEGREES;
+		return limit >= 180.0F ? Mth.wrapDegrees(yawDegrees) : Mth.clamp(yawDegrees, -limit, limit);
+	}
+
+	static float limitPrincessPitch(float centerPitchDegrees, float pitchDegrees) {
+		float lower = -90.0F - centerPitchDegrees;
+		float upper = 90.0F - centerPitchDegrees;
+		if (CarryPoseTuning.CARRIED_VIEW_PITCH_UP_LIMIT_DEGREES < 90.0F) {
+			lower = Math.max(lower, -CarryPoseTuning.CARRIED_VIEW_PITCH_UP_LIMIT_DEGREES);
+		}
+		if (CarryPoseTuning.CARRIED_VIEW_PITCH_DOWN_LIMIT_DEGREES < 90.0F) {
+			upper = Math.min(upper, CarryPoseTuning.CARRIED_VIEW_PITCH_DOWN_LIMIT_DEGREES);
+		}
+		return Mth.clamp(pitchDegrees, lower, upper);
 	}
 
 	public static void updateHeadViewRotationFromWorldView(Entity carried, Entity carrier, float tickProgress) {
@@ -78,11 +90,15 @@ public final class CarriedPlayerViewState {
 
 	static void updatePrincessHeadViewRotationFromLocalView(Entity carried, Entity carrier) {
 		ensureLocalInitialized(carried, carrier);
+		updatePrincessHeadViewRotationFromOffset(carried.getId(), localViewYawDegrees, localViewPitchDegrees);
+	}
+
+	public static void updatePrincessHeadViewRotationFromOffset(int entityId, float yawDegrees, float pitchDegrees) {
 		if (CarryPoseTuning.CARRIED_FIXED_VIEW_ENABLED) {
-			clearHeadViewRotation(carried.getId());
+			clearHeadViewRotation(entityId);
 			return;
 		}
-		setHeadViewRotation(carried.getId(), CarryAttachedRenderMath.getPrincessHeadRotationForLocalView(localViewYawDegrees, localViewPitchDegrees));
+		setHeadViewRotation(entityId, CarryAttachedRenderMath.getPrincessHeadRotationForViewOffset(yawDegrees, pitchDegrees));
 	}
 
 	private static void ensureLocalInitialized(Entity carried, Entity carrier) {
@@ -95,26 +111,6 @@ public final class CarriedPlayerViewState {
 		localCarrierEntityId = carrier.getId();
 		localViewYawDegrees = 0.0F;
 		localViewPitchDegrees = 0.0F;
-	}
-
-	private static void applyLocalViewRotation(Entity carried, Entity carrier, float tickProgress) {
-		CarryAttachedRenderMath.WorldViewRotation worldRotation = CarryAttachedRenderMath.getCarriedLocalViewWorldRotation(
-				carrier,
-				carried,
-				tickProgress,
-				localViewYawDegrees,
-				localViewPitchDegrees
-		);
-		setEntityViewRotation(carried, worldRotation.yawDegrees(), worldRotation.pitchDegrees());
-		if (CarryPoseTuning.CARRIED_FIXED_VIEW_ENABLED) {
-			clearHeadViewRotation(carried.getId());
-			return;
-		}
-		if (CarryPoseClientState.isDragCarried(carried.getId())) {
-			updateDragHeadViewRotation(carried.getId(), localViewYawDegrees, localViewPitchDegrees);
-		} else {
-			setHeadViewRotation(carried.getId(), CarryAttachedRenderMath.getPrincessHeadRotationForLocalView(localViewYawDegrees, localViewPitchDegrees));
-		}
 	}
 
 	private static void clearHeadViewRotation(int entityId) {

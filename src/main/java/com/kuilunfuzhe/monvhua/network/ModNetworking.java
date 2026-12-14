@@ -13,6 +13,7 @@ import com.kuilunfuzhe.monvhua.features.bodypose.network.UpdatePlacedBodyPoseC2S
 import com.kuilunfuzhe.monvhua.network.binding.BindingPackets;
 import com.kuilunfuzhe.monvhua.network.carryentity.CarryPoseSyncS2CPacket;
 import com.kuilunfuzhe.monvhua.network.carryentity.CarryTransformPackets;
+import com.kuilunfuzhe.monvhua.network.carryentity.PrincessHeadViewPackets;
 import com.kuilunfuzhe.monvhua.network.drawingboard.DrawingBoardPackets;
 import com.kuilunfuzhe.monvhua.network.dissolve.DissolvePackets;
 import com.kuilunfuzhe.monvhua.network.evil_eyes.EvilEyesPackets;
@@ -88,6 +89,7 @@ public class ModNetworking {
         ThroughConfigS2CPacket.register();
         ThroughStateS2CPacket.register();
         CarryPoseSyncS2CPacket.register();
+        PrincessHeadViewPackets.registerS2C();
         HoldHandsSyncS2CPacket.register();
         CarryTransformPackets.registerS2C();
         ActionPackets.registerS2C();
@@ -139,6 +141,7 @@ public class ModNetworking {
         UpdateBodyPoseDefaultsC2SPacket.register();
         UpdatePlacedBodyPoseC2SPacket.register();
         CarryTransformPackets.registerC2S();
+        PrincessHeadViewPackets.registerC2S();
         CameraWatchStartC2SPacket.register();
         CameraWatchStopC2SPacket.register();
         MirrorPackets.registerC2S();

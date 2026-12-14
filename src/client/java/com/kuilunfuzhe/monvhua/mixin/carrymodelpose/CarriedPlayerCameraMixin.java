@@ -41,13 +41,6 @@ public abstract class CarriedPlayerCameraMixin {
 
 		CarriedPlayerViewState.updateLocalViewRotation(focusedEntity, carrier, tickProgress);
 		setPosition(CarryAttachedRenderMath.getCarriedCameraHeadWorldPos(carrier, focusedEntity, tickProgress));
-		CarryAttachedRenderMath.CarriedCameraOrientation orientation = CarryAttachedRenderMath.getCarriedLocalViewCameraOrientation(
-				carrier,
-				focusedEntity,
-				tickProgress,
-				CarriedPlayerViewState.getLocalViewYawDegrees(),
-				CarriedPlayerViewState.getLocalViewPitchDegrees()
-		);
-		setRotation(orientation.yawDegrees(), orientation.pitchDegrees());
+		setRotation(focusedEntity.getYRot(), focusedEntity.getXRot());
 	}
 }

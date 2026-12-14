@@ -1,6 +1,7 @@
 package com.kuilunfuzhe.monvhua.features.carryentity;
 
 import com.kuilunfuzhe.monvhua.features.gravity.GravityExtractPoseClientState;
+import com.kuilunfuzhe.monvhua.network.carryentity.PrincessHeadViewPackets.StateS2C;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
@@ -273,6 +274,13 @@ public final class CarryPoseModelApplier {
 		if (!dragPose && carried == client.player) {
 			CarriedPlayerViewState.updatePrincessHeadViewRotationFromLocalView(carried, carrier);
 			return;
+		}
+		if (!dragPose) {
+			StateS2C headView = CarryPoseClientState.getPrincessHeadView(entityId);
+			if (headView != null) {
+				CarriedPlayerViewState.updatePrincessHeadViewRotationFromOffset(entityId, headView.yawDegrees(), headView.pitchDegrees());
+				return;
+			}
 		}
 
 		float tickProgress = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);

@@ -8,11 +8,13 @@ import com.mojang.brigadier.context.CommandContext;
 import com.kuilunfuzhe.monvhua.event.tag_pitch;
 import com.kuilunfuzhe.monvhua.features.hold_hands.HoldHandsManager;
 import com.kuilunfuzhe.monvhua.network.carryentity.CarryTransformPackets;
+import com.kuilunfuzhe.monvhua.network.carryentity.PrincessHeadViewPackets;
 import com.kuilunfuzhe.monvhua.network.openback.CarryEntityPayload;
 import com.kuilunfuzhe.monvhua.network.openback.PlaceCarriedEntityPayload;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.CommandSourceStack;
@@ -91,6 +93,11 @@ public class CarryEvents {
 			CarryTransformConfig.syncTo(handler.getPlayer());
 			CarryManager.syncAllCarryPosesTo(handler.getPlayer());
 			HoldHandsManager.syncAllTo(handler.getPlayer());
+		});
+
+		EntityTrackingEvents.START_TRACKING.register(CarryManager::syncTrackedPrincessHeadView);
+		ServerPlayNetworking.registerGlobalReceiver(PrincessHeadViewPackets.InputC2S.ID, (packet, context) -> {
+			CarryManager.receivePrincessHeadView(context.player(), packet);
 		});
 
 		// 搬运实体请求

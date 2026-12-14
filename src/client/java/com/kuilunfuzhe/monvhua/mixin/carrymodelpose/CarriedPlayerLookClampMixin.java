@@ -45,8 +45,13 @@ public abstract class CarriedPlayerLookClampMixin {
 			return;
 		}
 
-		float yawDelta = Mth.wrapDegrees(self.getYRot() - monvhua$capturedYaw);
-		float pitchDelta = self.getXRot() - monvhua$capturedPitch;
+		// Match Entity.turn's conversion before its pitch clamp can discard any input.
+		float yawDelta = (float) cursorDeltaX * 0.15F;
+		float pitchDelta = (float) cursorDeltaY * 0.15F;
+		if (CarryPoseClientState.isDragCarried(self.getId())) {
+			yawDelta = Mth.wrapDegrees(self.getYRot() - monvhua$capturedYaw);
+			pitchDelta = self.getXRot() - monvhua$capturedPitch;
+		}
 		float tickProgress = client.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		CarriedPlayerViewState.changeLocalViewRotation(self, carrier, tickProgress, yawDelta, pitchDelta);
 	}
