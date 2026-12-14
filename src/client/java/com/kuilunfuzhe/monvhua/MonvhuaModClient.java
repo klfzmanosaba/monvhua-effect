@@ -111,6 +111,9 @@ public class MonvhuaModClient implements ClientModInitializer {
      */
     @Override
     public void onInitializeClient() {
+        if (FabricLoader.getInstance().isModLoaded("manosaba")) {
+            com.kuilunfuzhe.monvhua.features.vowfx.VowFxClient.initialize();
+        }
         com.kuilunfuzhe.monvhua.features.forensics.ForensicClient.initialize();
         com.kuilunfuzhe.monvhua.features.forensics.cards.ClueCardClient.initialize();
         com.kuilunfuzhe.monvhua.features.daynight.DayNightClient.initialize();

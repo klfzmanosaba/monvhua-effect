@@ -35,7 +35,6 @@ public final class CarriedPlayerViewState {
 			localViewPitchDegrees = limitPrincessPitch(center.pitchDegrees(), localViewPitchDegrees + pitchDeltaDegrees);
 			CarryAttachedRenderMath.WorldViewRotation world = CarryAttachedRenderMath.applyPrincessViewOffset(center, localViewYawDegrees, localViewPitchDegrees);
 			setEntityViewRotation(carried, world.yawDegrees(), world.pitchDegrees());
-			updatePrincessHeadViewRotationFromOffset(carried.getId(), localViewYawDegrees, localViewPitchDegrees);
 			return;
 		}
 

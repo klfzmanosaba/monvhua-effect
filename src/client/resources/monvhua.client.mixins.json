@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"refmap": "monvhua.client.refmap.json",
 	"client": [
+        "compat.ManosabaVowFxMixin",
         "sidehotbar.SideHotbarGuiMixin",
         "sidehotbar.SideHotbarInventoryScreenMixin",
         "sidehotbar.SideHotbarMouseMixin",
