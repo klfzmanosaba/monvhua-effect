@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.kuilunfuzhe.monvhua.MonvhuaMod;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
@@ -17,8 +16,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
 public final class VowFxClient {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -33,22 +30,17 @@ public final class VowFxClient {
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "category.monvhua"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (key.consumeClick()) {
-                if (client.player != null) setEnabled(!enabled);
+                if (client.player != null) toggle();
             }
         });
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) ->
-                dispatcher.register(literal("vowfx")
-                        .executes(context -> setEnabled(!enabled))
-                        .then(literal("on").executes(context -> setEnabled(true)))
-                        .then(literal("off").executes(context -> setEnabled(false)))));
     }
 
     public static boolean isEnabled() {
         return enabled;
     }
 
-    private static int setEnabled(boolean value) {
-        enabled = value;
+    private static void toggle() {
+        enabled = !enabled;
         boolean saved = save();
         var player = Minecraft.getInstance().player;
         if (player != null) {
@@ -56,7 +48,6 @@ public final class VowFxClient {
             if (!saved) message.append(Component.translatable("message.monvhua.vowfx.unsaved"));
             player.displayClientMessage(message, false);
         }
-        return 1;
     }
 
     private static void load() {
