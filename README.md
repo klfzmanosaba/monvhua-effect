@@ -132,6 +132,7 @@
 | --- | --- | --- |
 | 魔女化阶段 | 计分板驱动 112 个显示效果、阶段提示与角色台词 | 计分板 + tag |
 | 千里眼 | 标记实体与锚点、观看目标视角、洞察印记与能量管理 | `monvhua:clairvoyance`、`V` 键 |
+| 补魔法 | 按玩家标签自动补发魔法物品 | `player` 和规则标签，输入 `/magic` 配置 |
 | 视线诱导 | 用魔法棒制造视线焦点，强迫被标记实体看向焦点 | `monvhua:magic_stick` 长按右键 |
 | 模仿 | 扮演 15 个角色（含「典狱长」）、声波震荡与静音 | `monvhua:imitate_book` |
 | 搬运 | 抱起玩家／生物，含完整的抱姿、相机与渲染重定向 | 潜行空手右键生物 |
@@ -357,12 +358,21 @@
 
 | 命令 | 作用 |
 | --- | --- |
+| `/magic` | 打开补魔法配置面板，查看或编辑当前存档的补发规则 |
 | `/monvhua-carry-debug-transform_搬运调试变换` | 输出抱姿、相机与矩阵调试信息并复制到剪贴板 |
 | `/monvhua-carry-pose-transform_搬运姿势变换 …` | 客户端发送抱姿变换请求 |
 | `/monvhua-carry-view-transform_搬运视角变换 …` | 客户端发送视角变换请求 |
 | `/monvhua-textarea-reset_文字区域重置` / `/monvhua-text-reset_文字重置` | 清除本玩家的文字区域播放计数 |
 | `/monvhua-swing-render-stats` | 输出摆体渲染统计 |
 | `/clearentitypaint_清除实体画迹 [<targets>]` / `/clearplayerpaint_清除玩家画迹 [<targets>]` | 清除玩家皮肤上的绘画覆盖 |
+
+### 5.4 补魔法
+
+进入世界后在聊天栏输入 `/magic`。普通玩家可以查看规则。单人存档所有者和多人服务器权限等级达到 2 的玩家可以新增、修改和删除规则。
+
+点击「新增规则」，填写玩家标签（如 `PracticeMagic`）和物品 ID（如 `minecraft:book`），然后保存。给玩家添加 `player` 和 `PracticeMagic` 两个标签。玩家存活、背包有空位且没有带 `is_magic:1b` 标记的物品时，服务端会补发一件。多个标签同时匹配时，优先使用列表中靠前的有效规则。启用有效规则后，服务端会清理重复的魔法物品和带标记的掉落物。
+
+保存后立即生效。首次保存前使用数据包中的 `monvhua:magic_replacements.json`，可用 `/datapack list` 核对内置包 `monvhua:magic-refill`。保存后以当前存档的规则为准，删空规则后重启仍为空。多人同时编辑遇到冲突时，先刷新再编辑。
 
 ---
 
@@ -410,6 +420,7 @@
 
 | 数据 | 载体 |
 | --- | --- |
+| 补魔法规则 | 存档内的 `data/monvhua_magic_refill.json`，首次保存时创建 |
 | 区域提示 | PersistentState `monvhua_area_tips` |
 | 箱子映射 | PersistentState `monvhua_chest_links` |
 | 故障平面 | PersistentState `monvhua_glitch_planes`（按维度） |
