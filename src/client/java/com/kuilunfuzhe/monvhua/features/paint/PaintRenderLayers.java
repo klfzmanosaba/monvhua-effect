@@ -6,6 +6,9 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.fabricmc.loader.api.FabricLoader;
+import net.irisshaders.iris.api.v0.IrisApi;
+import net.irisshaders.iris.api.v0.IrisProgram;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
@@ -57,7 +60,21 @@ public final class PaintRenderLayers {
                         .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
                         .build()
         );
+        static {
+            // Register once even when shaders start disabled. Iris handles live pack changes.
+            if (FabricLoader.getInstance().isModLoaded("iris")) {
+                IrisPaint.register(PIPELINE);
+            }
+        }
+
         private static final RenderType MESH = blockPaint(
                 ResourceLocation.fromNamespaceAndPath(MonvhuaMod.MOD_ID, "textures/paint/white.png"));
+    }
+
+    // Keep optional API references out of the class loaded on a vanilla renderer.
+    private static final class IrisPaint {
+        private static void register(RenderPipeline pipeline) {
+            IrisApi.getInstance().assignPipeline(pipeline, IrisProgram.ENTITIES_TRANSLUCENT);
+        }
     }
 }

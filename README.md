@@ -38,7 +38,7 @@
 | --- | --- | --- |
 | GeckoLib `5.2.2` | 本地 jar 参与编译 | 骨架身体部件与命令面板的几何动画 |
 | Sodium | **客户端事实硬依赖（未声明）** | 传送门模块有 3 个 mixin 直接指向 Sodium 类，位于必需配置中且没有 `@Pseudo` 回退 |
-| Iris | 运行时可选 | 镜像管线与传送门表面的兼容 mixin，由插件按 `isModLoaded("iris")` 门控 |
+| Iris | 运行时可选 | 镜像与传送门使用兼容 mixin。墙面绘画和贴图预览在检测到 Iris 时注册到实体半透明着色器，已验收 Iris 1.9.6 |
 | Axiom | 可选（仅编译期） | 区域提示的选区集成与编辑器中文字体修复 |
 | Entity Model Features (EMF) | 可选 | 搬运抱姿的上半身动画兼容 |
 | Distant Horizons | 可选 | 镜像渲染时暂停 LOD（纯反射，无 mixin） |
