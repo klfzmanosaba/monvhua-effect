@@ -1,6 +1,24 @@
+buildscript {
+    if (providers.gradleProperty('withVision').isPresent()) {
+        repositories { mavenCentral() }
+        dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20' }
+    }
+}
+
 plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
+}
+
+// Never reuse client, resources or classes from a different feature set.
+def visionBuild = providers.gradleProperty('withVision').map { value ->
+    if (!(value in ['', 'true', 'false'])) throw new GradleException('withVision expects true or false')
+    value != 'false'
+}.getOrElse(false)
+if (visionBuild) {
+    layout.buildDirectory.set(layout.projectDirectory.dir('build/with-vision'))
+    apply plugin: 'org.jetbrains.kotlin.jvm'
+    base.archivesName = 'monvhua-vision'
 }
 
 def bumpsModVersion = gradle.startParameter.taskNames.any { taskName ->
@@ -101,10 +119,13 @@ def axiomClientApiCompileOnly = files(axiomClientApiJar).builtBy(extractAxiomCli
 dependencies {
     if (physicsCore != null) {
         compileOnly physicsCore
+        testRuntimeOnly physicsCore
         if (providers.gradleProperty('physicsCoreRuntime').getOrElse('true') == 'true')
             runtimeOnly physicsCore
     } else {
-        modCompileOnly files('../inputs/mods/simplephysics-1.1.0.jar')
+        def physicsApi = files(providers.gradleProperty('simplePhysicsJar').getOrElse('../inputs/mods/simplephysics-1.1.0.jar'))
+        modCompileOnly physicsApi
+        testRuntimeOnly physicsApi
     }
 
 	// To change the versions see the gradle.properties file
@@ -148,7 +169,12 @@ dependencies {
 	
 }
 
+if (visionBuild) {
+    apply from: 'modules/vision/vision.gradle'
+}
+
 processResources {
+    inputs.property 'withVision', visionBuild
 	def version = project.version
 	inputs.property "version", version
 

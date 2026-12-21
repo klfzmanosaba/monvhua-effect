@@ -1,6 +1,7 @@
 # gradle
 
 .gradle/
+.kotlin/
 build/
 out/
 classes/
@@ -82,3 +83,4 @@ docs/
 /scripts/
 /art/
 /tools/
+.fabric/
