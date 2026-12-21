@@ -20,7 +20,9 @@ final class ClueCardPersonalScreen extends ClueFolioScreen {
         PRESENT = new Sprite("present", 505, 120), PRESENT_HOT = new Sprite("present_hover", 505, 120),
         PRESENT_LABEL = new Sprite("present_label", 272, 200), TAB = new Sprite("tab", 357, 144),
         TAB_RED = new Sprite("tab_red", 357, 144), EVIDENCE = new Sprite("evidence", 108, 62),
-        EVIDENCE_RED = new Sprite("evidence_red", 108, 62), CLOSE = new Sprite("close", 300, 238),
+        EVIDENCE_RED = new Sprite("evidence_red", 108, 62), PUBLIC = new Sprite("public", 108, 62),
+        PUBLIC_RED = new Sprite("public_red", 108, 62), CRAFT = new Sprite("craft", 108, 62),
+        CRAFT_RED = new Sprite("craft_red", 108, 62), CLOSE = new Sprite("close", 300, 238),
         CLOSE_HOT = new Sprite("close_hover", 300, 238), CLOSE_DOWN = new Sprite("close_down", 300, 238),
         LEFT = new Sprite("left", 110, 142), RIGHT = new Sprite("right", 110, 142);
 
@@ -58,8 +60,10 @@ final class ClueCardPersonalScreen extends ClueFolioScreen {
             CLOSE, CLOSE_HOT, CLOSE_DOWN, this::onClose));
         presentButton = addRenderableWidget(new ArtButton("出示", new Box(365, 880, 505, 120), 365, 880,
             PRESENT, PRESENT_HOT, null, this::present));
-        addRenderableWidget(new ArtButton("打开线索制卡台", new Box(2193, 271, 345, 116), 2181, 263,
-            TAB_RED, TAB_RED, null, () -> minecraft.setScreen(new ClueCardWorkshopScreen(this, card() == null ? "" : selected, false))));
+        addTab("证物", 2181, 263, TAB_RED, EVIDENCE, EVIDENCE_RED, () -> {});
+        addTab("公开 · 打开比较板", 2287, 403, TAB, PUBLIC, PUBLIC_RED, ClueCardClient::openBoard);
+        addTab("制卡 · 打开制卡台", 2287, 543, TAB, CRAFT, CRAFT_RED,
+            () -> minecraft.setScreen(new ClueCardWorkshopScreen(this, card() == null ? "" : selected, false)));
         previousButton = addRenderableWidget(new ArtButton("上一页", new Box(1883, 889, 110, 142), 1883, 889,
             LEFT, LEFT, null, () -> changePage(-1)));
         nextButton = addRenderableWidget(new ArtButton("下一页", new Box(2118, 889, 110, 142), 2118, 889,
@@ -67,6 +71,21 @@ final class ClueCardPersonalScreen extends ClueFolioScreen {
         addRenderableWidget(new ClueExplanationScreen.HelpButton(x(65), y(48),
             () -> minecraft.setScreen(new ClueExplanationScreen(this))));
         syncButtons();
+    }
+
+    private void addTab(String name, int left, int top, Sprite base, Sprite label, Sprite hoverLabel, Runnable action) {
+        int hitX = x(left + 12), hitY = y(top + 8);
+        int hitWidth = x(Math.min(2560, left + base.w())) - hitX;
+        int hitHeight = y(top + 124) - hitY;
+        var tab = new Button(hitX, hitY, hitWidth, hitHeight, Component.literal(name),
+            button -> action.run(), narration -> narration.get()) {
+            @Override protected void renderWidget(GuiGraphics g, int mx, int my, float delta) {
+                sprite(g, isHoveredOrFocused() ? TAB_RED : base, left, top);
+                sprite(g, isHovered() ? hoverLabel : label, left + 92, top + 35);
+            }
+        };
+        tab.setTooltip(Tooltip.create(tab.getMessage()));
+        addRenderableWidget(tab);
     }
 
     void receive(ClueCardPackets.State ignored) { reload(); }
@@ -264,12 +283,6 @@ final class ClueCardPersonalScreen extends ClueFolioScreen {
         sprite(g, BOOK, 0, 0);
         sprite(g, FRAME, 223, 91);
         sprite(g, HEADING, 1332, 93);
-        // Disabled slots stay visible. Each slot keeps a separate text placement.
-        for (int i = 1; i < 5; i++) {
-            int top = 263 + i * 140;
-            sprite(g, TAB, 2287, top);
-            sprite(g, EVIDENCE, 2379, top + 35);
-        }
         var card = card();
         if (card == null) {
             line(g, "暂无线索", x(1400), y(493), x(2160)-x(1400), INK);
@@ -339,7 +352,6 @@ final class ClueCardPersonalScreen extends ClueFolioScreen {
             boolean highlight = active && isHoveredOrFocused();
             sprite(g, held && isHovered() ? down : highlight ? hot : normal, left, top);
             if (normal == PRESENT) sprite(g, PRESENT_LABEL, 450, 842);
-            if (normal == TAB_RED) sprite(g, EVIDENCE_RED, 2273, 298);
             if (!active) g.fill(getX(), getY(), getX()+getWidth(), getY()+getHeight(), 0x25232020);
         }
     }

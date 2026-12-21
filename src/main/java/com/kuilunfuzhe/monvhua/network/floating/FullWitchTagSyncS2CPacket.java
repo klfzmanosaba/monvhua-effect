@@ -1,3 +1,4 @@
+/* 漂浮模块已停用。
 package com.kuilunfuzhe.monvhua.network.floating;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -36,4 +37,4 @@ public record FullWitchTagSyncS2CPacket(boolean hasFullWitchTag, boolean hasFull
             registered = true;
         }
     }
-}
+}*/

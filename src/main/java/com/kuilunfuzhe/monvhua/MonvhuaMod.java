@@ -65,9 +65,9 @@ import com.kuilunfuzhe.monvhua.features.bodypose.network.UpdatePlacedBodyPoseC2S
 import com.kuilunfuzhe.monvhua.network.camerawatch.*;
 import com.kuilunfuzhe.monvhua.network.drawingboard.DrawingBoardPackets;
 import com.kuilunfuzhe.monvhua.network.evil_eyes.EvilEyesPackets.*;
-import com.kuilunfuzhe.monvhua.network.floating.FloatingEnergySyncS2CPacket;
-import com.kuilunfuzhe.monvhua.network.floating.FloatingPackets;
-import com.kuilunfuzhe.monvhua.network.floating.FullWitchTagSyncS2CPacket;
+// import com.kuilunfuzhe.monvhua.network.floating.FloatingEnergySyncS2CPacket;
+// import com.kuilunfuzhe.monvhua.network.floating.FloatingPackets;
+// import com.kuilunfuzhe.monvhua.network.floating.FullWitchTagSyncS2CPacket;
 import com.kuilunfuzhe.monvhua.network.gazeguidance.*;
 import com.kuilunfuzhe.monvhua.network.general_stage.GeneralStagePackets.*;
 import com.kuilunfuzhe.monvhua.network.imitate.ImitateConfigS2CPacket;
@@ -138,17 +138,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import com.kuilunfuzhe.monvhua.event.ServerTickHandler;
+// import com.kuilunfuzhe.monvhua.event.ServerTickHandler;
 
 public class MonvhuaMod implements ModInitializer {
     public static final String MOD_ID = "monvhua";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     // 飘浮飞行能力追踪
-    private static final Set<UUID> floatingPlayers = new HashSet<>();
+    // private static final Set<UUID> floatingPlayers = new HashSet<>();
 
     // ===== 漂浮魔法系统（服务端）=====
-    public static final Set<UUID> floatingPlayersServer = new HashSet<>();
+    // public static final Set<UUID> floatingPlayersServer = new HashSet<>();
 
     // ===== 千里眼共享状态 =====
     public static MenuType<OtherPlayerInventoryScreenHandler> OTHER_INVENTORY_HANDLER =
@@ -478,24 +478,24 @@ public class MonvhuaMod implements ModInitializer {
         });
 
         // ===== 3. 命令注册 =====
-        ServerPlayNetworking.registerGlobalReceiver(FloatingPackets.RequestConfigC2S.ID, (packet, context) ->
-                ServerPlayNetworking.send(context.player(), new FloatingPackets.ConfigS2C(FloatingConfig.getInstance().toJson())));
+        // ServerPlayNetworking.registerGlobalReceiver(FloatingPackets.RequestConfigC2S.ID, (packet, context) ->
+                // ServerPlayNetworking.send(context.player(), new FloatingPackets.ConfigS2C(FloatingConfig.getInstance().toJson())));
 
-        ServerPlayNetworking.registerGlobalReceiver(FloatingPackets.UpdateConfigC2S.ID, (packet, context) -> {
-            context.server().execute(() -> {
-                ServerPlayer player = context.player();
-                if (!player.hasPermissions(2) && !player.isCreative()) {
-                    player.displayClientMessage(Component.literal("\u00a7cNo permission to update floating config"), true);
-                    return;
-                }
-                FloatingConfig newConfig = FloatingConfig.fromJson(packet.json());
-                FloatingConfig.setInstance(newConfig);
-                for (ServerPlayer p : context.server().getPlayerList().getPlayers()) {
-                    ServerPlayNetworking.send(p, new FloatingPackets.ConfigS2C(newConfig.toJson()));
-                }
-                player.displayClientMessage(Component.literal("\u00a7aFloating config updated"), true);
-            });
-        });
+        // ServerPlayNetworking.registerGlobalReceiver(FloatingPackets.UpdateConfigC2S.ID, (packet, context) -> {
+            // context.server().execute(() -> {
+                // ServerPlayer player = context.player();
+                // if (!player.hasPermissions(2) && !player.isCreative()) {
+                    // player.displayClientMessage(Component.literal("\u00a7cNo permission to update floating config"), true);
+                    // return;
+                // }
+                // FloatingConfig newConfig = FloatingConfig.fromJson(packet.json());
+                // FloatingConfig.setInstance(newConfig);
+                // for (ServerPlayer p : context.server().getPlayerList().getPlayers()) {
+                    // ServerPlayNetworking.send(p, new FloatingPackets.ConfigS2C(newConfig.toJson()));
+                // }
+                // player.displayClientMessage(Component.literal("\u00a7aFloating config updated"), true);
+            // });
+        // });
 
         ServerPlayNetworking.registerGlobalReceiver(PlantMagicPackets.RequestConfigC2S.ID, (packet, context) ->
                 ServerPlayNetworking.send(context.player(), new PlantMagicPackets.ConfigS2C(PlantMagicConfig.getInstance().toJson())));
@@ -516,18 +516,18 @@ public class MonvhuaMod implements ModInitializer {
             });
         });
 
-        ServerPlayNetworking.registerGlobalReceiver(FloatingPackets.ToggleC2S.ID, (packet, context) -> {
-            context.server().execute(() -> {
-                ServerPlayer player = context.player();
-                com.kuilunfuzhe.monvhua.features.floating.floating.applyServerFloating(player, packet.active());
-                ServerPlayNetworking.send(player, new FloatingEnergySyncS2CPacket(
-                        com.kuilunfuzhe.monvhua.features.floating.floating.getEnergy(player),
-                        com.kuilunfuzhe.monvhua.features.floating.floating.getMaxEnergy(),
-                        player.getTags().contains("Floating"),
-                        com.kuilunfuzhe.monvhua.features.floating.floating.isFloatingServer(player.getUUID())
-                ));
-            });
-        });
+        // ServerPlayNetworking.registerGlobalReceiver(FloatingPackets.ToggleC2S.ID, (packet, context) -> {
+            // context.server().execute(() -> {
+                // ServerPlayer player = context.player();
+                // com.kuilunfuzhe.monvhua.features.floating.floating.applyServerFloating(player, packet.active());
+                // ServerPlayNetworking.send(player, new FloatingEnergySyncS2CPacket(
+                        // com.kuilunfuzhe.monvhua.features.floating.floating.getEnergy(player),
+                        // com.kuilunfuzhe.monvhua.features.floating.floating.getMaxEnergy(),
+                        // player.getTags().contains("Floating"),
+                        // com.kuilunfuzhe.monvhua.features.floating.floating.isFloatingServer(player.getUUID())
+                // ));
+            // });
+        // });
 
         CommandRegistrationCallback.EVENT.register(GiveBodyPartCommand::register);
         CommandRegistrationCallback.EVENT.register(ReplaceBodyPartCommand::register);
@@ -602,7 +602,7 @@ public class MonvhuaMod implements ModInitializer {
             ServerPlayNetworking.send(player, new PlayerStageS2C(stage));
             MirrorCommand.syncToClient(player);
             ServerPlayNetworking.send(player, new ThroughConfigS2CPacket(ThroughConfig.getInstance().toJson()));
-            ServerPlayNetworking.send(player, new FloatingPackets.ConfigS2C(FloatingConfig.getInstance().toJson()));
+            // ServerPlayNetworking.send(player, new FloatingPackets.ConfigS2C(FloatingConfig.getInstance().toJson()));
             ServerPlayNetworking.send(player, new PlantMagicPackets.ConfigS2C(PlantMagicConfig.getInstance().toJson()));
             ServerPlayNetworking.send(player, new PaintOverlayPackets.PaintConfigS2C(PaintConfig.getInstance().toJson()));
             GravityMagic.syncConfigTo(player);
@@ -610,11 +610,11 @@ public class MonvhuaMod implements ModInitializer {
             PaintBucketBlock.syncAllCarriedBucketsTo(player);
 
             // 同步漂浮魔法标签（完全魔女化 + Floating）
-            ServerPlayNetworking.send(player, new FullWitchTagSyncS2CPacket(
-                    player.getTags().contains("MonvhuaFull"),
-                    com.kuilunfuzhe.monvhua.features.floating.floating.hasFullWitchFlight(player),
-                    player.getTags().contains("Floating")
-            ));
+            // ServerPlayNetworking.send(player, new FullWitchTagSyncS2CPacket(
+                    // player.getTags().contains("MonvhuaFull"),
+                    // com.kuilunfuzhe.monvhua.features.floating.floating.hasFullWitchFlight(player),
+                    // player.getTags().contains("Floating")
+            // ));
 
             // 同步玩家列表限制状态
             if (PlayerListRestrictConfig.getInstance().isEnabled()) {
@@ -651,7 +651,7 @@ public class MonvhuaMod implements ModInitializer {
 
         // ===== 8. 模块初始化 =====
         Evil_Eyes.initialize(configManager);
-        com.kuilunfuzhe.monvhua.features.floating.floating.initialize(configManager);
+        // com.kuilunfuzhe.monvhua.features.floating.floating.initialize(configManager);
         Gazeguidance.initialize();
         ModItems.initialize();
         ChestLinkItems.initialize();
@@ -799,8 +799,8 @@ public class MonvhuaMod implements ModInitializer {
             ServerPlayer player = handler.getPlayer();
             UUID uuid = player.getUUID();
             WitchcraftFeature.forgetPlayer(uuid);
-            floatingPlayers.remove(uuid);
-            floatingPlayersServer.remove(uuid);
+            // floatingPlayers.remove(uuid);
+            // floatingPlayersServer.remove(uuid);
             CameraWatchManager.stopWatching(player, server);
             Evil_Eyes.forceStopWatching(player, server);
             Evil_Eyes.clearPlayerMarks(uuid);
@@ -819,15 +819,15 @@ public class MonvhuaMod implements ModInitializer {
             if (entity instanceof ServerPlayer player) {
                 UUID uuid = player.getUUID();
                 WitchcraftFeature.forgetPlayer(uuid);
-                floatingPlayers.remove(uuid);
-                floatingPlayersServer.remove(uuid);
+                // floatingPlayers.remove(uuid);
+                // floatingPlayersServer.remove(uuid);
                 MirrorCommand.cleanup(uuid);
                 ThroughItem.exitSecrecy(player);
                 PaintBucketBlock.dropCarried(player);
             }
         });
 
-        // ===== 15. 漂浮/缓降玩家免疫摔落伤害 =====
+        // ===== 15. 伤害处理 =====
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayer player) {
                 PaintBucketBlock.handleDamage(player);
@@ -837,20 +837,20 @@ public class MonvhuaMod implements ModInitializer {
                     && ThroughItem.isPhaseNoClip(player)) {
                 return false;
             }
-            if (entity instanceof ServerPlayer player
-                    && source.is(DamageTypes.FALL)
-                    && (floatingPlayers.contains(player.getUUID())
-                    || com.kuilunfuzhe.monvhua.features.floating.floating.shouldPreventFallDamage(player))) {
-                player.fallDistance = 0;
-                return false;
-            }
+            // if (entity instanceof ServerPlayer player
+                    // && source.is(DamageTypes.FALL)
+                    // && (floatingPlayers.contains(player.getUUID())
+                    // || com.kuilunfuzhe.monvhua.features.floating.floating.shouldPreventFallDamage(player))) {
+                // player.fallDistance = 0;
+                // return false;
+            // }
             if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
                 InjuredBleedingFeature.handleDamage(living, amount);
             }
             return true;
         });
         // 注册漂浮魔法能量系统
-        ServerTickHandler.register();
+        // ServerTickHandler.register();
         // ===== 幻想系统初始化 =====
         FantasyManager.initialize();
     }

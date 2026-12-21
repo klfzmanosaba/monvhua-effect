@@ -30,7 +30,6 @@
         "forensics.BloodCrafterMixin",
 		"ExampleMixin",
 		"EntityGravityMixin",
-		"FallDamageMixin",
 		"InvertedBlockShapeMixin",
 		"InvertedBucketItemRaycastMixin",
 		"InvertedCropSupportMixin",

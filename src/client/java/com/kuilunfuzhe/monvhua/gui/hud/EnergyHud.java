@@ -1,3 +1,4 @@
+/* 漂浮模块已停用。
 package com.kuilunfuzhe.monvhua.gui.hud;
 
 import com.kuilunfuzhe.monvhua.features.floating.floating;
@@ -68,3 +69,4 @@ public class EnergyHud {
         });
     }
 }
+*/

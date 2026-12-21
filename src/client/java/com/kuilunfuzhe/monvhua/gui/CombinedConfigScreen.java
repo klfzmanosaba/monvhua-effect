@@ -6,7 +6,7 @@ import com.kuilunfuzhe.monvhua.features.dissolve.DissolveConfig;
 import com.kuilunfuzhe.monvhua.features.hot_backpack_save.HotBackpackSaveClient;
 import com.kuilunfuzhe.monvhua.features.textarea.TextAreaHudClient;
 import com.kuilunfuzhe.monvhua.gui.stage.general_stage;
-import com.kuilunfuzhe.monvhua.item.config.FloatingConfig;
+// import com.kuilunfuzhe.monvhua.item.config.FloatingConfig;
 import com.kuilunfuzhe.monvhua.item.config.GazeConfig;
 import com.kuilunfuzhe.monvhua.item.config.GravityConfig;
 import com.kuilunfuzhe.monvhua.item.config.ImitateConfig;
@@ -17,7 +17,7 @@ import com.kuilunfuzhe.monvhua.item.config.PlantMagicConfig;
 import com.kuilunfuzhe.monvhua.item.config.SecretConfig;
 import com.kuilunfuzhe.monvhua.item.config.ThroughConfig;
 import com.kuilunfuzhe.monvhua.network.dissolve.DissolvePackets;
-import com.kuilunfuzhe.monvhua.network.floating.FloatingPackets;
+// import com.kuilunfuzhe.monvhua.network.floating.FloatingPackets;
 import com.kuilunfuzhe.monvhua.network.gazeguidance.RequestConfigC2SPacket;
 import com.kuilunfuzhe.monvhua.network.gazeguidance.UpdateConfigC2SPacket;
 import com.kuilunfuzhe.monvhua.network.general_stage.GeneralStagePackets.GlobalConfigS2C;
@@ -82,7 +82,7 @@ public final class CombinedConfigScreen {
     private static MirrorConfig cachedMirrorConfig;
     private static ThroughConfig cachedThroughConfig;
     private static ImitateConfig cachedImitateConfig;
-    private static FloatingConfig cachedFloatingConfig;
+    // private static FloatingConfig cachedFloatingConfig;
     private static PlantMagicConfig cachedPlantMagicConfig;
     public static SecretConfig cachedSecretConfig;
     private static PaintConfig cachedPaintConfig;
@@ -164,11 +164,11 @@ public final class CombinedConfigScreen {
         refreshActiveFragment(ConfigType.IMITATE, false);
     }
 
-    public static void receiveFloatingConfig(FloatingConfig config) {
-        if (config == null) return;
-        cachedFloatingConfig = config;
-        refreshActiveFragment(ConfigType.FLOATING, false);
-    }
+    // public static void receiveFloatingConfig(FloatingConfig config) {
+        // if (config == null) return;
+        // cachedFloatingConfig = config;
+        // refreshActiveFragment(ConfigType.FLOATING, false);
+    // }
 
     public static void receivePlantMagicConfig(PlantMagicConfig config) {
         if (config == null) return;
@@ -211,7 +211,7 @@ public final class CombinedConfigScreen {
         if (cachedMirrorConfig == null) cachedMirrorConfig = new MirrorConfig();
         if (cachedThroughConfig == null) cachedThroughConfig = new ThroughConfig();
         if (cachedImitateConfig == null) cachedImitateConfig = new ImitateConfig();
-        if (cachedFloatingConfig == null) cachedFloatingConfig = new FloatingConfig();
+        // if (cachedFloatingConfig == null) cachedFloatingConfig = new FloatingConfig();
         if (cachedPlantMagicConfig == null) cachedPlantMagicConfig = new PlantMagicConfig();
         if (cachedSecretConfig == null) cachedSecretConfig = new SecretConfig();
         if (cachedPaintConfig == null) cachedPaintConfig = new PaintConfig();
@@ -227,7 +227,7 @@ public final class CombinedConfigScreen {
         ClientPlayNetworking.send(new RequestThroughConfigC2SPacket());
         ClientPlayNetworking.send(new RequestImitateConfigC2SPacket());
         ClientPlayNetworking.send(new SecretPackets.RequestConfigC2S());
-        ClientPlayNetworking.send(new FloatingPackets.RequestConfigC2S());
+        // ClientPlayNetworking.send(new FloatingPackets.RequestConfigC2S());
         ClientPlayNetworking.send(new PlantMagicPackets.RequestConfigC2S());
         ClientPlayNetworking.send(new PaintOverlayPackets.RequestPaintConfigC2S());
         ClientPlayNetworking.send(new GravityPackets.RequestConfigC2S());
@@ -258,7 +258,7 @@ public final class CombinedConfigScreen {
         MIRROR("镜子"),
         THROUGH("穿墙"),
         IMITATE("模仿"),
-        FLOATING("漂浮"),
+        // FLOATING("漂浮"),
         SECRET("窃密"),
         PLANT("植物"),
         PAINT("绘制"),
@@ -444,7 +444,7 @@ public final class CombinedConfigScreen {
                 case MIRROR -> buildMirror(centerPanel);
                 case THROUGH -> buildThrough(centerPanel);
                 case IMITATE -> buildImitate(centerPanel);
-                case FLOATING -> buildFloating(centerPanel);
+                // case FLOATING -> buildFloating(centerPanel);
                 case SECRET -> buildSecret(centerPanel);
                 case PLANT -> buildPlant(centerPanel);
                 case PAINT -> buildPaint(centerPanel);
@@ -552,12 +552,12 @@ public final class CombinedConfigScreen {
             addSave(parent, "保存模仿", this::saveImitate);
         }
 
-        private void buildFloating(LinearLayout parent) {
-            addField(parent, "drain", "消耗/s", cachedFloatingConfig.getEnergyDrain(stage));
-            addField(parent, "speed", "飞行速度", cachedFloatingConfig.getFlightSpeed(stage));
-            addField(parent, "regen", "恢复/s", cachedFloatingConfig.getEnergyRegen(stage));
-            addSave(parent, "保存漂浮", this::saveFloating);
-        }
+        // private void buildFloating(LinearLayout parent) {
+            // addField(parent, "drain", "消耗/s", cachedFloatingConfig.getEnergyDrain(stage));
+            // addField(parent, "speed", "飞行速度", cachedFloatingConfig.getFlightSpeed(stage));
+            // addField(parent, "regen", "恢复/s", cachedFloatingConfig.getEnergyRegen(stage));
+            // addSave(parent, "保存漂浮", this::saveFloating);
+        // }
 
         private void buildSecret(LinearLayout parent) {
             addField(parent, "range", "范围", cachedSecretConfig.getRange(stage));
@@ -895,7 +895,7 @@ public final class CombinedConfigScreen {
                     case MIRROR -> stageMirrorFields();
                     case THROUGH -> stageThroughFields();
                     case IMITATE -> stageImitateFields();
-                    case FLOATING -> stageFloatingFields();
+                    // case FLOATING -> stageFloatingFields();
                     case SECRET -> stageSecretFields();
                     case PLANT -> stagePlantFields();
                     case PAINT -> stagePaintFields();
@@ -952,11 +952,11 @@ public final class CombinedConfigScreen {
             cachedImitateConfig.setAreaSelectUnlockThreshold(intField("areaUnlock"));
         }
 
-        private void stageFloatingFields() {
-            cachedFloatingConfig.setEnergyDrain(stage, doubleField("drain"));
-            cachedFloatingConfig.setFlightSpeed(stage, (float) doubleField("speed"));
-            cachedFloatingConfig.setEnergyRegen(stage, doubleField("regen"));
-        }
+        // private void stageFloatingFields() {
+            // cachedFloatingConfig.setEnergyDrain(stage, doubleField("drain"));
+            // cachedFloatingConfig.setFlightSpeed(stage, (float) doubleField("speed"));
+            // cachedFloatingConfig.setEnergyRegen(stage, doubleField("regen"));
+        // }
 
         private void stageSecretFields() {
             cachedSecretConfig.setRange(stage, intField("range"));
@@ -1056,15 +1056,15 @@ public final class CombinedConfigScreen {
             }
         }
 
-        private void saveFloating() {
-            try {
-                stageFloatingFields();
-                ClientPlayNetworking.send(new FloatingPackets.UpdateConfigC2S(cachedFloatingConfig.toJson()));
-                message("漂浮配置已提交");
-            } catch (NumberFormatException e) {
-                invalid();
-            }
-        }
+        // private void saveFloating() {
+            // try {
+                // stageFloatingFields();
+                // ClientPlayNetworking.send(new FloatingPackets.UpdateConfigC2S(cachedFloatingConfig.toJson()));
+                // message("漂浮配置已提交");
+            // } catch (NumberFormatException e) {
+                // invalid();
+            // }
+        // }
 
         private void saveSecret() {
             try {

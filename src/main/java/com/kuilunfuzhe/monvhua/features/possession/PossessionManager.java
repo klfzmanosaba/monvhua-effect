@@ -291,6 +291,7 @@ public final class PossessionManager {
                 stopByController(session.controllerUuid(), server, true);
                 continue;
             }
+            enforceGroundMovement(target);
             syncRemoteChunks(controller, target, false);
             if (target.level().getGameTime() % 2L == 0L) {
                 sendVisualState(controller, target);

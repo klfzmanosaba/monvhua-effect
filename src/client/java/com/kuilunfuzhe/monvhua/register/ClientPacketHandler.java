@@ -24,7 +24,7 @@ import com.kuilunfuzhe.monvhua.features.action.ActionPoseClientState;
 import com.kuilunfuzhe.monvhua.gui.CombinedConfigScreen;
 import com.kuilunfuzhe.monvhua.gui.action.ActionEditorFragment;
 import com.kuilunfuzhe.monvhua.item.config.GazeConfig;
-import com.kuilunfuzhe.monvhua.item.config.FloatingConfig;
+// import com.kuilunfuzhe.monvhua.item.config.FloatingConfig;
 import com.kuilunfuzhe.monvhua.item.config.MirrorConfig;
 import com.kuilunfuzhe.monvhua.item.config.PlantMagicConfig;
 import com.kuilunfuzhe.monvhua.item.config.ThroughConfig;
@@ -34,8 +34,8 @@ import com.kuilunfuzhe.monvhua.item.mirror.mirror_of_then_and_now;
 import com.kuilunfuzhe.monvhua.item.plant.PlantMagicItems;
 import com.kuilunfuzhe.monvhua.item.through.ThroughItem;
 import com.kuilunfuzhe.monvhua.network.evil_eyes.EvilEyesPackets.*;
-import com.kuilunfuzhe.monvhua.network.floating.FullWitchTagSyncS2CPacket;
-import com.kuilunfuzhe.monvhua.network.floating.FloatingPackets;
+// import com.kuilunfuzhe.monvhua.network.floating.FullWitchTagSyncS2CPacket;
+// import com.kuilunfuzhe.monvhua.network.floating.FloatingPackets;
 import com.kuilunfuzhe.monvhua.network.gazeguidance.*;
 import com.kuilunfuzhe.monvhua.network.general_stage.GeneralStagePackets.*;
 import com.kuilunfuzhe.monvhua.network.mirror.MirrorPackets.ChargeSyncS2C;
@@ -142,7 +142,7 @@ public class ClientPacketHandler {
                         );
                     }
                     CombinedConfigScreen.receiveEvilConfigs(configs);
-                    com.kuilunfuzhe.monvhua.features.floating.floating.syncStageRanges(configs);
+                    // com.kuilunfuzhe.monvhua.features.floating.floating.syncStageRanges(configs);
                 } catch (Exception e) { e.printStackTrace(); }
             });
         });
@@ -261,13 +261,13 @@ public class ClientPacketHandler {
             });
         });
 
-        ClientPlayNetworking.registerGlobalReceiver(FloatingPackets.ConfigS2C.ID, (packet, context) -> {
-            context.client().execute(() -> {
-                FloatingConfig config = FloatingConfig.fromJson(packet.json());
-                FloatingConfig.syncInstance(config);
-                CombinedConfigScreen.receiveFloatingConfig(config);
-            });
-        });
+        // ClientPlayNetworking.registerGlobalReceiver(FloatingPackets.ConfigS2C.ID, (packet, context) -> {
+            // context.client().execute(() -> {
+                // FloatingConfig config = FloatingConfig.fromJson(packet.json());
+                // FloatingConfig.syncInstance(config);
+                // CombinedConfigScreen.receiveFloatingConfig(config);
+            // });
+        // });
 
         ClientPlayNetworking.registerGlobalReceiver(PlantMagicPackets.ConfigS2C.ID, (packet, context) -> {
             context.client().execute(() -> {
@@ -296,12 +296,12 @@ public class ClientPacketHandler {
         });
 
         // 漂浮：同步服务端玩家标签状态
-        ClientPlayNetworking.registerGlobalReceiver(FullWitchTagSyncS2CPacket.ID, (packet, context) -> {
-            context.client().execute(() -> com.kuilunfuzhe.monvhua.features.floating.floating.syncFullWitchTag(
-                    packet.hasFullWitchTag(),
-                    packet.hasFullWitchFlight()
-            ));
-        });
+        // ClientPlayNetworking.registerGlobalReceiver(FullWitchTagSyncS2CPacket.ID, (packet, context) -> {
+            // context.client().execute(() -> com.kuilunfuzhe.monvhua.features.floating.floating.syncFullWitchTag(
+                    // packet.hasFullWitchTag(),
+                    // packet.hasFullWitchFlight()
+            // ));
+        // });
 
         // 10. 标记数量同步
         ClientPlayNetworking.registerGlobalReceiver(MarkCountPacket.ID, (packet, context) -> {
@@ -466,8 +466,8 @@ public class ClientPacketHandler {
             Evil_EyesClient.setViewMode(WallEyeSurface.VIEW_MODE);
             Evil_EyesClient.setViewLogicMode("six");
             com.kuilunfuzhe.monvhua.features.evil_eyes.ClairvoyanceViewportRenderer.cleanup();
-            com.kuilunfuzhe.monvhua.features.floating.floating.syncFullWitchTag(false, false);
-            com.kuilunfuzhe.monvhua.features.floating.floating.resetStageRanges();
+            // com.kuilunfuzhe.monvhua.features.floating.floating.syncFullWitchTag(false, false);
+            // com.kuilunfuzhe.monvhua.features.floating.floating.resetStageRanges();
         });
     }
 

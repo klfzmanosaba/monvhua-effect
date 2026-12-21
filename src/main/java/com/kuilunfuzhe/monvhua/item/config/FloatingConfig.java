@@ -1,3 +1,4 @@
+/* 漂浮模块已停用。
 package com.kuilunfuzhe.monvhua.item.config;
 
 import com.google.gson.Gson;
@@ -158,3 +159,4 @@ public class FloatingConfig {
         stage(stage).energyRegenPerSecond = Math.max(0.0, value);
     }
 }
+*/

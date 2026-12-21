@@ -47,7 +47,8 @@ class RefillRulesTest {
         assertNotNull(stream);
         try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             var rules = RefillStore.read(reader);
-            assertEquals(21, rules.size());
+            assertEquals(20, rules.size());
+            assertFalse(rules.stream().anyMatch(rule -> rule.tag().equals("Floating")));
             assertEquals("WitchSlayer", rules.getFirst().tag());
             assertEquals("henshin", rules.getLast().tag());
         }

@@ -8,10 +8,6 @@
     "item": "minecraft:book[custom_name='\"魔法：死亡回溯\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
   },
   {
-    "tag": "Floating",
-    "item": "minecraft:brush[custom_name='\"魔法：漂浮\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
-  },
-  {
     "tag": "Power",
     "item": "hiromagic:power_magic[custom_name='\"魔法：怪力\"',!minecraft:food,minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true,minecraft:custom_data={is_magic:1b}]"
   },

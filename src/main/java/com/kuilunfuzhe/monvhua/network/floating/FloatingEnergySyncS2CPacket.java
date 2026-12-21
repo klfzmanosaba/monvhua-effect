@@ -1,3 +1,4 @@
+/* 漂浮模块已停用。
 package com.kuilunfuzhe.monvhua.network.floating;
 
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -38,3 +39,4 @@ public record FloatingEnergySyncS2CPacket(double currentEnergy, double maxEnergy
         }
     }
 }
+*/

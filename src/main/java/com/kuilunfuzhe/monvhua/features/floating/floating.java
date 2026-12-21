@@ -1,3 +1,4 @@
+/* 漂浮模块已停用。
 package com.kuilunfuzhe.monvhua.features.floating;
 
 import com.kuilunfuzhe.monvhua.config.GlobalConfigManager;
@@ -384,6 +385,7 @@ public class floating {
         // 双击跳跃的漂浮功能入口已停用。
         return null;
 
+*/
         /*
 //        System.out.println("§e[调试] onPlayerJump 被调用，玩家：" + player.getName().getString());
 
@@ -447,6 +449,7 @@ public class floating {
         }
         return null;
         */
+/*
     }
 
     private static float getFlySpeedMultiplier(Player player) {
@@ -465,6 +468,7 @@ public class floating {
         // 漂浮激活入口已停用。
         return;
 
+*/
         /*
         if (isFloating) return;
 
@@ -481,6 +485,7 @@ public class floating {
 
         player.displayClientMessage(Component.literal("§a[漂浮] §f已激活"), true);
         */
+/*
     }
 
     public static void deactivateFloating(Player player) {
@@ -506,3 +511,4 @@ public class floating {
         return isFloating;
     }
 }
+*/

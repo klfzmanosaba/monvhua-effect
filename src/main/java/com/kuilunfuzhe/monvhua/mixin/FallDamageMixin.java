@@ -1,3 +1,4 @@
+/* 漂浮模块已停用。
 package com.kuilunfuzhe.monvhua.mixin;
 
 import com.kuilunfuzhe.monvhua.MonvhuaMod;
@@ -19,4 +20,4 @@ public class FallDamageMixin {
         }
         return fallDistance;
     }
-}
+}*/
