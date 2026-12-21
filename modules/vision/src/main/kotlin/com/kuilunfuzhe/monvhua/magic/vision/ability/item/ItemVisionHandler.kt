@@ -32,7 +32,7 @@ object ItemVisionHandler {
 
         val config = ModConfigManager.get()
         val name = player.displayName?.string ?: player.gameProfile.name
-        val trackingId = ItemTrackingComponent.record(stack, name)
+        val trackingId = ItemTrackingComponent.record(stack, name) ?: return
         when (attempts.attempt(
             player.uuid, trackingId, config.itemCooldownTime, config.itemVisionPercent, config.itemVisionFailAdd
         )) {

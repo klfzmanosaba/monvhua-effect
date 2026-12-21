@@ -42,7 +42,6 @@ class LegacyVisionTrackingTest {
     private static final UUID ID = new UUID((1L << 32) | 2L, (3L << 32) | 4L);
     private static DataComponentType<UUID> tracking;
     private static CommandBuildContext context;
-    private static boolean active;
     private static ClassLoader originalLoader;
 
     @AfterAll
@@ -62,16 +61,10 @@ class LegacyVisionTrackingTest {
         var manifest = Files.readString(mod.findPath("fabric.mod.json").orElseThrow());
         var entries = JsonParser.parseString(manifest).getAsJsonObject().getAsJsonObject("entrypoints").getAsJsonArray("main");
         assertEquals(2, entries.size());
-        active = entries.get(1).isJsonObject();
-        if (active) {
-            String name = entries.get(1).getAsJsonObject().get("value").getAsString();
-            assertEquals("com.kuilunfuzhe.monvhua.magic.vision.VisionModule", name);
-            var module = Class.forName(name);
-            ((ModInitializer) module.getField("INSTANCE").get(null)).onInitialize();
-        } else {
-            assertEquals(LegacyVisionTracking.class.getName(), entries.get(1).getAsString());
-            new LegacyVisionTracking().onInitialize();
-        }
+        String name = entries.get(1).getAsJsonObject().get("value").getAsString();
+        assertEquals("com.kuilunfuzhe.monvhua.magic.vision.VisionModule", name);
+        var module = Class.forName(name);
+        ((ModInitializer) module.getField("INSTANCE").get(null)).onInitialize();
         tracking = (DataComponentType<UUID>) BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(LegacyVisionTracking.ID);
         assertNotNull(tracking);
         context = CommandBuildContext.simple(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY),
@@ -89,7 +82,7 @@ class LegacyVisionTrackingTest {
         var stack = new ItemArgument(context).parse(new StringReader(LEGACY)).createItemStack(2, true);
         assertEquals(2, stack.getCount());
         assertEquals(List.of(2.0F), stack.get(DataComponents.CUSTOM_MODEL_DATA).floats());
-        assertEquals(active ? ID : null, stack.get(tracking));
+        assertNull(stack.get(tracking));
     }
 
     @Test
@@ -104,8 +97,8 @@ class LegacyVisionTrackingTest {
         assertTrue(encoded.toString().contains("vision_optimize:tracking_id"));
         var decoded = ItemStack.CODEC.parse(ops, encoded).getOrThrow();
         var nested = decoded.get(DataComponents.CONTAINER).nonEmptyItems().iterator().next();
-        assertEquals(active ? ID : null, nested.get(tracking));
-        assertEquals(active, ItemStack.CODEC.encodeStart(ops, decoded).getOrThrow().toString().contains("vision_optimize:tracking_id"));
+        assertNull(nested.get(tracking));
+        assertFalse(ItemStack.CODEC.encodeStart(ops, decoded).getOrThrow().toString().contains("vision_optimize:tracking_id"));
         assertEquals(7, nested.getCount());
         assertEquals("evidence", nested.getHoverName().getString());
         assertEquals(ID, original.get(tracking));
@@ -118,11 +111,11 @@ class LegacyVisionTrackingTest {
         var patch = DataComponentPatch.builder().set(tracking, ID).set(DataComponents.REPAIR_COST, 4).build();
         var stack = new ItemStack(Items.STONE);
         stack.applyComponentsAndValidate(patch);
-        assertEquals(active ? ID : null, stack.get(tracking));
+        assertNull(stack.get(tracking));
         assertEquals(4, stack.get(DataComponents.REPAIR_COST));
         assertEquals(ID, patch.get(tracking).orElseThrow());
         var negative = DataComponentPatch.builder().remove(tracking).build();
-        assertEquals(!active, LegacyVisionTracking.withoutRetiredId(negative).isEmpty());
+        assertTrue(LegacyVisionTracking.withoutRetiredId(negative).isEmpty());
     }
 
     @Test

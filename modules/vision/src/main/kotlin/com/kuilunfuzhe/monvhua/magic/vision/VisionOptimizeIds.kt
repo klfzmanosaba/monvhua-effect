@@ -37,8 +37,7 @@ object VisionOptimizeIds {
     val ITEM_LEVEL = id("item_level")
     val DEATH_TIMESTAMP = id("death_timestamp")
 
-    // Data component
-    val TRACKING_ID = id("tracking_id")
+    val SCENE_SYNC = id("scene_sync")
 
     // Key binding IDs
     val KEY_ITEM_VISION = id("item_vision")

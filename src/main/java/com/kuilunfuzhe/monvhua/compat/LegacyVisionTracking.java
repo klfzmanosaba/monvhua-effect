@@ -1,8 +1,6 @@
 package com.kuilunfuzhe.monvhua.compat;
 
 import java.util.UUID;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentPatch;
@@ -10,17 +8,14 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 
-/** Read the retired component before datapack parsing. Active Vision builds replace this entrypoint. */
-public final class LegacyVisionTracking implements ModInitializer {
+/** Read the retired component before datapack parsing. Never use it for live tracking. */
+public final class LegacyVisionTracking {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("vision_optimize", "tracking_id");
     private static DataComponentType<UUID> retiredType;
 
-    @Override
-    public void onInitialize() {
-        if (FabricLoader.getInstance().isModLoaded("vision_optimize")
-                || BuiltInRegistries.DATA_COMPONENT_TYPE.containsKey(ID)) {
-            return;
-        }
+    private LegacyVisionTracking() {}
+
+    public static void register() {
         retiredType = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ID,
                 DataComponentType.<UUID>builder().persistent(UUIDUtil.CODEC).build());
     }

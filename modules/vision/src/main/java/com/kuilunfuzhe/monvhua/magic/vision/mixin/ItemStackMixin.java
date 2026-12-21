@@ -13,10 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ItemStack.class)
 abstract class ItemStackMixin {
-    @Inject(method = "isSameItemSameComponents", at = @At("RETURN"), cancellable = true)
-    private static void visionOptimize$compare(ItemStack first, ItemStack second, CallbackInfoReturnable<Boolean> cir) {
-        if (!cir.getReturnValue() && ItemTrackingComponent.INSTANCE.matchesIgnoringId(first, second)) {
-            cir.setReturnValue(true);
-        }
+    @Inject(method = "copy", at = @At("RETURN"))
+    private void monvhua$inheritVisionHistory(CallbackInfoReturnable<ItemStack> cir) {
+        ItemTrackingComponent.INSTANCE.copy((ItemStack) (Object) this, cir.getReturnValue());
     }
 }

@@ -1,6 +1,6 @@
 # 魔女化（Monvhua）
 
-[![Version](https://img.shields.io/badge/version-1.0.14-blue.svg)](https://github.com/l4nternnn/monvhua-effect/releases)
+[![Version](https://img.shields.io/badge/version-1.0.41-blue.svg)](https://github.com/l4nternnn/monvhua-effect/releases)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.8-62B47A?logo=minecraft&logoColor=white)](https://www.minecraft.net/)
 [![Fabric](https://img.shields.io/badge/Loader-Fabric-DBB69B)](https://fabricmc.net/)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -9,8 +9,12 @@
 > 再围绕阶段数值挂上千里眼、模仿、搬运、身体部件、镜像、重力、绘画、穿墙等一整套能力。
 > **客户端与服务端都必须安装。**
 
-- 模组 ID `monvhua`｜当前版本 `1.0.14`｜作者 kuilunfuzhe、shushuwonie
+- 模组 ID `monvhua`｜当前版本 `1.0.41`｜作者 kuilunfuzhe、shushuwonie
 - 仓库：<https://github.com/l4nternnn/monvhua-effect>
+
+## 幻视换包与场控
+
+1.0.41 已内置幻视，双端均需 Fabric Language Kotlin 1.13.12 或以上，并移走独立 `vision_optimize`。启动会清理当前世界的旧幻视历史文件，换包前请备份。每幕由场控执行 `/vision_optimize scene start` 和 `/vision_optimize scene end`，开服后默认待机。详见[幻视说明](modules/vision/README.md)。
 
 ## 架构总览
 

@@ -9,6 +9,7 @@ import com.kuilunfuzhe.monvhua.magic.vision.config.ModConfigManager
 import com.kuilunfuzhe.monvhua.magic.vision.config.VisionLevel
 import com.kuilunfuzhe.monvhua.magic.vision.config.VisionSchool
 import com.kuilunfuzhe.monvhua.magic.vision.config.VisionSettings
+import com.kuilunfuzhe.monvhua.magic.vision.event.VisionScene
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.network.chat.Component
@@ -17,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer
 
 object ModPackets {
     fun registerServer() {
-        // Register S2C packet types
+        PayloadTypeRegistry.playS2C().register(SceneSyncS2CPacket.ID, SceneSyncS2CPacket.STREAM_CODEC)
         PayloadTypeRegistry.playS2C().register(ConfigSyncS2CPacket.ID, ConfigSyncS2CPacket.STREAM_CODEC)
         PayloadTypeRegistry.playS2C().register(OpStatusSyncS2CPacket.ID, OpStatusSyncS2CPacket.STREAM_CODEC)
         PayloadTypeRegistry.playS2C().register(BlockVisionResultS2CPacket.ID, BlockVisionResultS2CPacket.STREAM_CODEC)
@@ -91,13 +92,14 @@ object ModPackets {
             val tag = value.substringAfter('|')
             if (key == "player_tag_add") player?.addTag(tag) else player?.removeTag(tag)
         }
-        syncConfigToAll(server)
+        if (key != "disable" || !VisionScene.change(server, false)) syncConfigToAll(server)
         return null
     }
 
     fun syncConfigToPlayer(player: ServerPlayer, levels: Map<VisionSchool, VisionLevel>, admin: Boolean) {
         val current = ModConfigManager.get()
         val config = if (admin) current else current.forPlayer(player.gameProfile.name, levels)
+        ServerPlayNetworking.send(player, SceneSyncS2CPacket(VisionScene.recording()))
         ServerPlayNetworking.send(player, ConfigSyncS2CPacket(ModConfig.toJson(config)))
         ServerPlayNetworking.send(player, OpStatusSyncS2CPacket(admin))
     }

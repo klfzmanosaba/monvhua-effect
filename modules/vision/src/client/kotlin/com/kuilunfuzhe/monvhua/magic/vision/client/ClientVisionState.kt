@@ -20,9 +20,22 @@ object ClientVisionState {
     internal val playerCooldown = Cooldown()
     internal val silenceNotice = Cooldown()
 
+    private var running = false
+
+    fun scene(active: Boolean) {
+        if (running == active) return
+        running = active
+        clearScene()
+    }
+
     fun disconnect() {
+        running = false
         cachedConfig = null
         isOp = false
+        clearScene()
+    }
+
+    private fun clearScene() {
         syncedLevel = null
         suppressUntilNanos = 0L
         blockCharge.release()
@@ -51,7 +64,7 @@ object ClientVisionState {
 
     private fun resolve(school: VisionSchool, player: Player): VisionLevel {
         val config = cachedConfig ?: return VisionLevel.NONE
-        if (!config.enabled) return VisionLevel.NONE
+        if (!running || !config.enabled) return VisionLevel.NONE
         if (school == VisionSchool.PLAYER) syncedLevel?.let { return it }
         // The server owns the scoreboard. Use the same rules on data visible to this client.
         return school.resolve(config, player.gameProfile.name, player.tags) { null }

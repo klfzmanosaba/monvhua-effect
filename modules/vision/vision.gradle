@@ -1,6 +1,3 @@
-import groovy.json.JsonOutput
-import groovy.json.JsonSlurper
-
 def module = file('modules/vision')
 ['main', 'client', 'test'].each { side ->
     sourceSets[side].java.srcDir new File(module, "src/$side/java")
@@ -15,26 +12,6 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.5'
 }
 kotlin { jvmToolchain(21) }
-
-// Keep the default descriptor untouched. A single mod owns both sets of entrypoints.
-tasks.named('processResources') {
-    doLast {
-        def manifest = new File(destinationDir, 'fabric.mod.json')
-        def data = new JsonSlurper().parse(manifest, 'UTF-8')
-        def pkg = 'com.kuilunfuzhe.monvhua.magic.vision'
-        if (!data.entrypoints.main.remove('com.kuilunfuzhe.monvhua.compat.LegacyVisionTracking')) {
-            throw new GradleException('Expected the default tracking compatibility entrypoint')
-        }
-        data.entrypoints.main << [adapter: 'kotlin', value: pkg + '.VisionModule']
-        data.entrypoints.client << [adapter: 'kotlin', value: pkg + '.VisionClientModule']
-        data.mixins << 'vision_optimize.mixins.json'
-        data.mixins << [config: 'vision_optimize.client.mixins.json', environment: 'client']
-        data.depends['fabric-language-kotlin'] = '>=1.13.12'
-        data.breaks = (data.breaks ?: [:]) + [vision_optimize: '*']
-        data.contributors = (data.contributors ?: []) + ['Momoi']
-        manifest.setText(JsonOutput.prettyPrint(JsonOutput.toJson(data)) + System.lineSeparator(), 'UTF-8')
-    }
-}
 
 tasks.withType(Jar).configureEach {
     from(new File(module, 'LICENSE')) { into 'licenses/vision' }

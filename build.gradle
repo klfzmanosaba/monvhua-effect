@@ -1,8 +1,6 @@
 buildscript {
-    if (providers.gradleProperty('withVision').isPresent()) {
-        repositories { mavenCentral() }
-        dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20' }
-    }
+    repositories { mavenCentral() }
+    dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20' }
 }
 
 plugins {
@@ -10,16 +8,7 @@ plugins {
 	id 'maven-publish'
 }
 
-// Never reuse client, resources or classes from a different feature set.
-def visionBuild = providers.gradleProperty('withVision').map { value ->
-    if (!(value in ['', 'true', 'false'])) throw new GradleException('withVision expects true or false')
-    value != 'false'
-}.getOrElse(false)
-if (visionBuild) {
-    layout.buildDirectory.set(layout.projectDirectory.dir('build/with-vision'))
-    apply plugin: 'org.jetbrains.kotlin.jvm'
-    base.archivesName = 'monvhua-vision'
-}
+apply plugin: 'org.jetbrains.kotlin.jvm'
 
 def bumpsModVersion = gradle.startParameter.taskNames.any { taskName ->
 	def packagingTaskName = taskName.tokenize(':').last()
@@ -169,12 +158,9 @@ dependencies {
 	
 }
 
-if (visionBuild) {
-    apply from: 'modules/vision/vision.gradle'
-}
+apply from: 'modules/vision/vision.gradle'
 
 processResources {
-    inputs.property 'withVision', visionBuild
 	def version = project.version
 	inputs.property "version", version
 

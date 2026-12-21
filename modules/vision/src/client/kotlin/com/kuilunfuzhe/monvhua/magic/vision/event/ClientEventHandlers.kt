@@ -3,6 +3,7 @@ package com.kuilunfuzhe.monvhua.magic.vision.event
 import com.kuilunfuzhe.monvhua.magic.vision.client.ClientVisionState as State
 import com.kuilunfuzhe.monvhua.magic.vision.client.VisionMessages
 import com.kuilunfuzhe.monvhua.magic.vision.config.ModConfig
+import com.kuilunfuzhe.monvhua.magic.vision.gui.PlayerVisionSelectScreen
 import com.kuilunfuzhe.monvhua.magic.vision.network.BlockVisionResultS2CPacket
 import com.kuilunfuzhe.monvhua.magic.vision.network.ConfigSyncS2CPacket
 import com.kuilunfuzhe.monvhua.magic.vision.network.ItemVisionResultS2CPacket
@@ -12,6 +13,7 @@ import com.kuilunfuzhe.monvhua.magic.vision.network.PlayerVisionLevelSyncS2CPack
 import com.kuilunfuzhe.monvhua.magic.vision.network.PlayerVisionResultS2CPacket
 import com.kuilunfuzhe.monvhua.magic.vision.network.PlayerVisionTellrawSuppressS2CPacket
 import com.kuilunfuzhe.monvhua.magic.vision.network.PlayerVisionWarningS2CPacket
+import com.kuilunfuzhe.monvhua.magic.vision.network.SceneSyncS2CPacket
 import com.kuilunfuzhe.monvhua.magic.vision.util.TextBuilder
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.minecraft.client.Minecraft
@@ -21,6 +23,11 @@ internal object ClientEventHandlers {
     private val logger = LoggerFactory.getLogger("monvhua/vision")
 
     fun register() {
+        ClientPlayNetworking.registerGlobalReceiver(SceneSyncS2CPacket.ID) { packet, _ ->
+            State.scene(packet.running)
+            val client = Minecraft.getInstance()
+            if (!packet.running && client.screen is PlayerVisionSelectScreen) client.screen?.onClose()
+        }
         ClientPlayNetworking.registerGlobalReceiver(OpStatusSyncS2CPacket.ID) { packet, _ ->
             State.isOp = packet.isOp
         }

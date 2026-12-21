@@ -5,7 +5,7 @@ import com.kuilunfuzhe.monvhua.magic.vision.config.ModConfigManager
 import com.kuilunfuzhe.monvhua.magic.vision.config.VisionSchool
 import com.kuilunfuzhe.monvhua.magic.vision.network.PlayerVisionCooldownResetS2CPacket
 import com.kuilunfuzhe.monvhua.magic.vision.tracking.ItemTracker
-import com.kuilunfuzhe.monvhua.magic.vision.tracking.ItemTrackingComponent
+import com.kuilunfuzhe.monvhua.magic.vision.event.VisionScene
 import com.kuilunfuzhe.monvhua.magic.vision.tracking.PlayerPathTracker
 import com.mojang.brigadier.arguments.BoolArgumentType
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
@@ -23,6 +23,19 @@ object VisionCommand {
         VisionLevels.attach(root)
         return root
             .then(visionHelp())
+            .then(admin("scene")
+                .then(Commands.literal("start").executes { ctx ->
+                    if (!ModConfigManager.isEnabled()) ctx.failure("幻视已禁用，请先启用幻视")
+                    else if (VisionScene.change(ctx.source.server, true)) ctx.success("幻视已开幕，开始记录")
+                    else ctx.success("幻视已在记录，保留当前幕数据")
+                })
+                .then(Commands.literal("end").executes { ctx ->
+                    if (VisionScene.change(ctx.source.server, false)) ctx.success("幻视已收幕，本幕记录已清空")
+                    else ctx.success("幻视已处于待机状态")
+                })
+                .then(Commands.literal("status").executes { ctx ->
+                    ctx.success(if (VisionScene.recording()) "幻视正在记录本幕" else "幻视待机中")
+                }))
             .then(Commands.literal("block").then(numeric("search", "search_time") { "方块幻视搜索时间已设置为 $it 秒" }))
             .then(Commands.literal("nbt_level").then(numeric("PlayerDeathFalse", "item_death_false", "minutes") {
                 "玩家死亡后干扰幻视时间已设置为 $it 分钟"
@@ -43,8 +56,6 @@ object VisionCommand {
             })
             .then(admin("VisionClear").executes {
                 ItemTracker.clearAll()
-                ItemTracker.clearDeathTimestamps()
-                ItemTrackingComponent.clearTrackingIdsFromPlayerInventories(it.source.server)
                 it.success("已重置所有玩家拿过物品记录")
             })
             .then(exclusions())

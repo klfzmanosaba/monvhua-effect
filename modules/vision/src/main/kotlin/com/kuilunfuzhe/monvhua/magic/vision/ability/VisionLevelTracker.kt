@@ -3,14 +3,15 @@ package com.kuilunfuzhe.monvhua.magic.vision.ability
 import com.kuilunfuzhe.monvhua.magic.vision.config.ModConfigManager
 import com.kuilunfuzhe.monvhua.magic.vision.config.VisionLevel
 import com.kuilunfuzhe.monvhua.magic.vision.config.VisionSchool
+import com.kuilunfuzhe.monvhua.magic.vision.event.VisionScene
 import com.kuilunfuzhe.monvhua.magic.vision.network.ModPackets
 import com.kuilunfuzhe.monvhua.magic.vision.network.PlayerVisionLevelSyncS2CPacket
 import com.kuilunfuzhe.monvhua.magic.vision.util.ScoreboardChecker
 import com.kuilunfuzhe.monvhua.magic.vision.util.TextBuilder
+import java.util.UUID
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
-import java.util.UUID
 
 object VisionLevelTracker {
     private class LastSeen {
@@ -22,6 +23,7 @@ object VisionLevelTracker {
     private val seen = mutableMapOf<UUID, LastSeen>()
 
     fun resolve(player: ServerPlayer, school: VisionSchool): VisionLevel {
+        if (!VisionScene.recording()) return VisionLevel.NONE
         val config = ModConfigManager.get()
         val name = player.gameProfile.name
         val display = player.displayName?.string ?: name

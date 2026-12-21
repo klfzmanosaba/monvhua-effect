@@ -1,8 +1,6 @@
 package com.kuilunfuzhe.monvhua.magic.vision.event
 
 import com.kuilunfuzhe.monvhua.magic.vision.ability.VisionLevelTracker
-import com.kuilunfuzhe.monvhua.magic.vision.ability.block.BlockVisionHandler
-import com.kuilunfuzhe.monvhua.magic.vision.ability.item.ItemVisionHandler
 import com.kuilunfuzhe.monvhua.magic.vision.ability.player.PlayerVisionHandler
 import com.kuilunfuzhe.monvhua.magic.vision.config.ModConfigManager
 import com.kuilunfuzhe.monvhua.magic.vision.tracking.ItemTracker
@@ -14,7 +12,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.level.storage.LevelResource
 
 object ServerEventHandlers {
     fun register() {
@@ -28,29 +25,22 @@ object ServerEventHandlers {
         ServerTickEvents.END_SERVER_TICK.register { server ->
             val tick = server.tickCount
             if (tick % 20 == 0) VisionLevelTracker.tickLevelChecks(server)
+            if (!VisionScene.recording()) return@register
             if (tick % 1200 == 0) {
                 val config = ModConfigManager.get()
                 ItemTracker.pruneOldRecords(maxOf(180, config.blockL1AfterTime, config.blockL3AfterTime, config.itemL2VisionTime) + 60)
             }
-            if (tick % 25 == 0 && ModConfigManager.isEnabled()) record(server)
+            if (tick % 25 == 0) record(server)
             PlayerVisionHandler.tick(server)
         }
-        ServerLifecycleEvents.SERVER_STARTED.register { server ->
-            ItemTracker.load(server.getWorldPath(LevelResource.ROOT).normalize().toFile())
-        }
-        ServerLifecycleEvents.SERVER_STOPPING.register { server ->
-            ItemTracker.save(server.getWorldPath(LevelResource.ROOT).normalize().toFile())
-            VisionLevelTracker.reset()
-            PlayerVisionHandler.reset()
-            BlockVisionHandler.reset()
-            ItemVisionHandler.reset()
-        }
+        ServerLifecycleEvents.SERVER_STARTING.register { server -> VisionScene.startup(server) }
+        ServerLifecycleEvents.SERVER_STOPPING.register { server -> VisionScene.shutdown(server) }
         ServerLivingEntityEvents.AFTER_DAMAGE.register { entity, source, _, _, _ ->
             val attacker = source.entity
-            if (entity is ServerPlayer && attacker is ServerPlayer) PlayerVisionHandler.onAttack(attacker, entity)
+            if (VisionScene.recording() && entity is ServerPlayer && attacker is ServerPlayer) PlayerVisionHandler.onAttack(attacker, entity)
         }
         ServerLivingEntityEvents.AFTER_DEATH.register { entity, _ ->
-            if (entity is ServerPlayer) {
+            if (VisionScene.recording() && entity is ServerPlayer) {
                 PlayerVisionHandler.disconnect(entity)
                 entity.server?.let { onPlayerDeath(entity, it) }
             }
@@ -65,7 +55,6 @@ object ServerEventHandlers {
             if (!player.isAlive || playerName in excluded || player.gameProfile.name in excluded) continue
             PlayerPathTracker.recordPosition(player, now)
 
-            // Ensure main hand and offhand items have tracking UUIDs
             checkAndRecordItem(player.mainHandItem, playerName, now)
             checkAndRecordItem(player.offhandItem, playerName, now)
         }
@@ -85,10 +74,8 @@ object ServerEventHandlers {
         }
 
         // Clear all item holder records and record this death
-        // (does NOT touch item tracking UUIDs — only clears the holder history)
         if (config.visionInterferenceOnDeath) {
             ItemTracker.clearAll()
-            ItemTracker.clearDeathTimestamps()
             ItemTracker.recordPlayerDeath(player.displayName?.string ?: return, System.currentTimeMillis())
         }
     }

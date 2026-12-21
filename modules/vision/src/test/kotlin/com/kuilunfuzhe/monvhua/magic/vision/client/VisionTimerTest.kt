@@ -9,6 +9,23 @@ import org.junit.jupiter.api.Test
 
 class VisionTimerTest {
     @Test
+    fun onlySceneBoundariesResetClientState() {
+        val state = ClientVisionState
+        try {
+            state.scene(true)
+            state.isOp = true
+            state.suppressTellraw(10)
+            state.scene(true)
+            assertTrue(state.isTellrawSuppressed())
+            state.scene(false)
+            assertFalse(state.isTellrawSuppressed())
+            assertTrue(state.isOp)
+        } finally {
+            state.disconnect()
+        }
+    }
+
+    @Test
     fun chargesCompleteOnceAndLockUntilRelease() {
         for ((ticks, actual) in mapOf(1 to 1, 10 to 10, 30 to 30, 60 to 61, 1200 to 1201)) {
             val charge = Charge<String>()

@@ -12,6 +12,7 @@ internal fun visionHelp() = Commands.literal("help")
         source.sendSystemMessage(Component.literal("").withStyle(ChatFormatting.WHITE))
 
         val helpLines = listOf(
+            "/vision_optimize scene start|end|status" to "开幕、收幕并清空记录、查看状态",
             "/vision_optimize block_level_one scope <x> <y> <z>" to "修改方块幻视第一阶段幻视区域",
             "/vision_optimize block search <秒>" to "修改方块幻视搜索时间",
             "/vision_optimize block_level_one after_time <秒>" to "修改第一阶段玩家经过判定时间",
