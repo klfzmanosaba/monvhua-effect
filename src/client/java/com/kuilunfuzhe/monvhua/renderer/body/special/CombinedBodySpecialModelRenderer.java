@@ -385,7 +385,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
             if(amount<=0)continue;var target=surfaceTarget(model,slim,surface);if(target==null)continue;
             matrices.pushPose();model.root().translateAndRotate(matrices);for(var element:target.path())if(element!=null)element.translateAndRotate(matrices);
             for(int y=1;y<7;y++)for(int x=1;x<7;x++)if(Math.floorMod(x*31+y*17,11)<=Math.min(9,amount+2))
-                appendPaintPixel(vertices,matrices.last().pose(),target.cuboid(),Direction.NORTH,OUTER_LAYER_PAINT_OFFSET+.002f,x,y,8,8,
+                appendPaintPixel(vertices,matrices.last(),target.cuboid(),Direction.NORTH,OUTER_LAYER_PAINT_OFFSET+.002f,x,y,8,8,
                     (Math.min(235,80+amount*12)<<24)|0x6e0810,light);
             matrices.popPose();
         }
@@ -413,7 +413,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
                 int seed = java.util.Objects.hash(wound.getStringOr("surface", ""), face.name(), u, v, kind);
                 var sample = com.kuilunfuzhe.monvhua.features.forensics.WoundSampleCache.SHARED.sample(
                         kind,seed,wound.getStringOr("severity","moderate"),faceWidth,faceHeight,u,v);
-                for(var pixel:sample.pixels())appendPaintPixel(vertices,matrices.last().pose(),target.cuboid(),face,
+                for(var pixel:sample.pixels())appendPaintPixel(vertices,matrices.last(),target.cuboid(),face,
                         OUTER_LAYER_PAINT_OFFSET+.001f,pixel.x(),pixel.y(),sample.gridWidth(),sample.gridHeight(),pixel.color(),light);
             }
             matrices.popPose();
@@ -439,7 +439,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
                     }
                     part.translateAndRotate(matrices);
                 }
-                renderOuterEdgePaint(vertices, matrices.last().pose(), outerTarget, skinPixels,
+                renderOuterEdgePaint(vertices, matrices.last(), outerTarget, skinPixels,
                         face.face(), face.width(), face.height(), face.pixels(), light);
                 matrices.popPose();
                 continue;
@@ -457,7 +457,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
                 }
                 part.translateAndRotate(matrices);
             }
-            renderPaintFace(vertices, matrices.last().pose(), target.cuboid(), target.paintOffset(),
+            renderPaintFace(vertices, matrices.last(), target.cuboid(), target.paintOffset(),
                     face.face(), face.width(), face.height(), face.pixels(), light);
             matrices.popPose();
         }
@@ -549,7 +549,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
         };
     }
 
-    private static void renderOuterEdgePaint(VertexConsumer vertices, Matrix4f matrix, OuterPaintTarget target,
+    private static void renderOuterEdgePaint(VertexConsumer vertices, PoseStack.Pose matrix, OuterPaintTarget target,
                                              SkinTexturePixels skinPixels, Direction paintFace,
                                              int width, int height, int[] pixels, int light) {
         OuterPaintFace sourceFace = outerPaintFace(target, target.sourceFace());
@@ -569,7 +569,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
         }
     }
 
-    private static void renderOuterPixelPaint(VertexConsumer vertices, Matrix4f matrix, OuterPaintFace sourceFace,
+    private static void renderOuterPixelPaint(VertexConsumer vertices, PoseStack.Pose matrix, OuterPaintFace sourceFace,
                                               SkinTexturePixels skinPixels, Direction paintFace,
                                               int x, int y, int color, int light) {
         PaintPoint p00 = sourceFace.origin()
@@ -599,7 +599,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
                 Edge.LEFT, o01, o00, p00, p01, sourceFace.uStep().negate(), color, light);
     }
 
-    private static void emitOuterEdgeIfVisible(VertexConsumer vertices, Matrix4f matrix, OuterPaintFace sourceFace,
+    private static void emitOuterEdgeIfVisible(VertexConsumer vertices, PoseStack.Pose matrix, OuterPaintFace sourceFace,
                                                SkinTexturePixels skinPixels, Direction paintFace,
                                                int x, int y, Edge edge,
                                                PaintPoint p0, PaintPoint p1, PaintPoint p2, PaintPoint p3,
@@ -706,7 +706,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
         return vector.z() < 0.0F ? Direction.NORTH : Direction.SOUTH;
     }
 
-    private static void emitPaintPointQuad(VertexConsumer vertices, Matrix4f matrix,
+    private static void emitPaintPointQuad(VertexConsumer vertices, PoseStack.Pose matrix,
                                            PaintPoint p0, PaintPoint p1, PaintPoint p2, PaintPoint p3,
                                            PaintPoint normal, int color, int light) {
         vertex(vertices, matrix, p0.x() / 16.0F, p0.y() / 16.0F, p0.z() / 16.0F, color, normal.x(), normal.y(), normal.z(), light);
@@ -715,7 +715,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
         vertex(vertices, matrix, p3.x() / 16.0F, p3.y() / 16.0F, p3.z() / 16.0F, color, normal.x(), normal.y(), normal.z(), light);
     }
 
-    private static void renderPaintFace(VertexConsumer vertices, Matrix4f matrix, Cuboid cuboid, float offset,
+    private static void renderPaintFace(VertexConsumer vertices, PoseStack.Pose matrix, Cuboid cuboid, float offset,
                                         Direction face, int width, int height, int[] pixels, int light) {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
@@ -728,7 +728,7 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
         }
     }
 
-    private static void appendPaintPixel(VertexConsumer vertices, Matrix4f matrix, Cuboid cuboid, Direction face,
+    private static void appendPaintPixel(VertexConsumer vertices, PoseStack.Pose matrix, Cuboid cuboid, Direction face,
                                          float offset, int x, int y, int width, int height, int color, int light) {
         float u0 = x / (float) width;
         float u1 = (x + 1) / (float) width;
@@ -808,15 +808,15 @@ public class CombinedBodySpecialModelRenderer extends BodyPartSpecialModelRender
         return min + (max - min) * value;
     }
 
-    private static void vertex(VertexConsumer vertices, Matrix4f matrix, float x, float y, float z, int color,
+    private static void vertex(VertexConsumer vertices, PoseStack.Pose matrix, float x, float y, float z, int color,
                                float normalX, float normalY, float normalZ, int light) {
         int alpha = (color >>> 24) & 0xFF;
-        vertices.addVertex(matrix, x, y, z)
+        vertices.addVertex(matrix.pose(), x, y, z)
                 .setColor((color >>> 16) & 0xFF, (color >>> 8) & 0xFF, color & 0xFF, alpha)
                 .setUv(0.0F, 0.0F)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light == 0 ? LightTexture.FULL_BRIGHT : light)
-                .setNormal(normalX, normalY, normalZ);
+                .setNormal(matrix, normalX, normalY, normalZ);
     }
 
     private record SurfaceTarget(ModelPart[] path, Cuboid cuboid, float paintOffset) {

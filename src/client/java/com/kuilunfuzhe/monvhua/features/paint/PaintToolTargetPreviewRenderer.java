@@ -46,7 +46,7 @@ public final class PaintToolTargetPreviewRenderer {
         boolean valid = isPaintableBlock(client, pos);
         Vec3 camera = context.camera().getPosition();
         Matrix4f matrix = context.matrixStack().last().pose();
-        VertexConsumer vertices = context.consumers().getBuffer(PaintRenderLayers.paintOverlay());
+        VertexConsumer vertices = context.consumers().getBuffer(PaintRenderLayers.blockPaint());
         int color = valid ? VALID_FILL : INVALID_FILL;
         if (tool == PaintOverlayClient.EditorTool.ERASER && PaintOverlayClient.eraserFaceMode()) {
             appendFaceModeDisk(vertices, matrix, camera, pos, hit.getDirection(),
@@ -197,110 +197,17 @@ public final class PaintToolTargetPreviewRenderer {
     private static void appendSinglePixel(VertexConsumer vertices, Matrix4f matrix, Vec3 camera,
                                           BlockPos pos, Direction face, Vec3 hitPos, int color) {
         int[] pixel = PaintBrushItem.getPixel(hitPos, pos, face);
-        Vec3 normal = normal(face);
-        Vec3 offset = normal.scale(0.006D);
-        Vec3 p00 = pixelPoint(pos, face, pixel[0], pixel[1]).add(offset);
-        Vec3 p10 = pixelPoint(pos, face, pixel[0] + 1, pixel[1]).add(offset);
-        Vec3 p11 = pixelPoint(pos, face, pixel[0] + 1, pixel[1] + 1).add(offset);
-        Vec3 p01 = pixelPoint(pos, face, pixel[0], pixel[1] + 1).add(offset);
-        appendQuad(vertices, matrix, camera, p00, p10, p11, p01, normal, color);
-    }
-
-    private static Vec3 pixelPoint(BlockPos pos, Direction face, int edgeX, int edgeY) {
-        double u = Mth.clamp(edgeX * PIXEL_SIZE, 0.0D, 1.0D);
-        double v = Mth.clamp(edgeY * PIXEL_SIZE, 0.0D, 1.0D);
-        double minX = pos.getX();
-        double minY = pos.getY();
-        double minZ = pos.getZ();
-        double maxX = minX + 1.0D;
-        double maxY = minY + 1.0D;
-        double maxZ = minZ + 1.0D;
-        return switch (face) {
-            case UP -> new Vec3(minX + u, maxY, minZ + v);
-            case DOWN -> new Vec3(minX + u, minY, maxZ - v);
-            case NORTH -> new Vec3(maxX - u, maxY - v, minZ);
-            case SOUTH -> new Vec3(minX + u, maxY - v, maxZ);
-            case WEST -> new Vec3(minX, maxY - v, minZ + u);
-            case EAST -> new Vec3(maxX, maxY - v, maxZ - u);
-        };
-    }
-
-    private static void appendQuad(VertexConsumer vertices, Matrix4f matrix, Vec3 camera,
-                                   Vec3 p00, Vec3 p10, Vec3 p11, Vec3 p01,
-                                   Vec3 normal, int color) {
-        double orientation = p10.subtract(p00).cross(p11.subtract(p00)).dot(normal);
-        if (orientation < 0.0D) {
-            appendVertex(vertices, matrix, camera, p00, normal, color);
-            appendVertex(vertices, matrix, camera, p01, normal, color);
-            appendVertex(vertices, matrix, camera, p11, normal, color);
-            appendVertex(vertices, matrix, camera, p00, normal, color);
-            appendVertex(vertices, matrix, camera, p11, normal, color);
-            appendVertex(vertices, matrix, camera, p10, normal, color);
-            return;
-        }
-        appendVertex(vertices, matrix, camera, p00, normal, color);
-        appendVertex(vertices, matrix, camera, p10, normal, color);
-        appendVertex(vertices, matrix, camera, p11, normal, color);
-        appendVertex(vertices, matrix, camera, p00, normal, color);
-        appendVertex(vertices, matrix, camera, p11, normal, color);
-        appendVertex(vertices, matrix, camera, p01, normal, color);
+        Vec3 normal = PaintSurface.normal(face);
+        PaintPreviewGeometry.pixel(pos, face, pixel[0], pixel[1],
+                point -> appendVertex(vertices, matrix, camera, point, normal, color));
     }
 
     private static void appendFaceModeDisk(VertexConsumer vertices, Matrix4f matrix, Vec3 camera,
                                            BlockPos pos, Direction face, int radius, int color) {
-        int blockRadius = Math.max(0, Mth.clamp(radius,
-                PaintOverlayFeature.MIN_RADIUS, PaintOverlayFeature.MAX_MANUAL_RADIUS) - 1);
-        double diskRadius = blockRadius + 0.5D;
-        Vec3 normal = normal(face);
-        Vec3 u = faceU(face);
-        Vec3 v = faceV(face);
-        Vec3 center = faceCenter(pos, face).add(normal.scale(0.006D));
-        int segments = 64;
-        for (int i = 0; i < segments; i++) {
-            double a0 = Math.PI * 2.0D * i / segments;
-            double a1 = Math.PI * 2.0D * (i + 1) / segments;
-            Vec3 p0 = center;
-            Vec3 p1 = center.add(u.scale(Math.cos(a0) * diskRadius)).add(v.scale(Math.sin(a0) * diskRadius));
-            Vec3 p2 = center.add(u.scale(Math.cos(a1) * diskRadius)).add(v.scale(Math.sin(a1) * diskRadius));
-            appendVertex(vertices, matrix, camera, p0, normal, color);
-            appendVertex(vertices, matrix, camera, p1, normal, color);
-            appendVertex(vertices, matrix, camera, p2, normal, color);
-        }
-    }
-
-    private static Vec3 faceCenter(BlockPos pos, Direction face) {
-        double x = pos.getX() + 0.5D;
-        double y = pos.getY() + 0.5D;
-        double z = pos.getZ() + 0.5D;
-        return switch (face) {
-            case DOWN -> new Vec3(x, pos.getY(), z);
-            case UP -> new Vec3(x, pos.getY() + 1.0D, z);
-            case NORTH -> new Vec3(x, y, pos.getZ());
-            case SOUTH -> new Vec3(x, y, pos.getZ() + 1.0D);
-            case WEST -> new Vec3(pos.getX(), y, z);
-            case EAST -> new Vec3(pos.getX() + 1.0D, y, z);
-        };
-    }
-
-    private static Vec3 normal(Direction face) {
-        return new Vec3(face.getStepX(), face.getStepY(), face.getStepZ());
-    }
-
-    private static Vec3 faceU(Direction face) {
-        return switch (face) {
-            case UP, DOWN, SOUTH -> new Vec3(1.0D, 0.0D, 0.0D);
-            case NORTH -> new Vec3(-1.0D, 0.0D, 0.0D);
-            case WEST -> new Vec3(0.0D, 0.0D, 1.0D);
-            case EAST -> new Vec3(0.0D, 0.0D, -1.0D);
-        };
-    }
-
-    private static Vec3 faceV(Direction face) {
-        return switch (face) {
-            case UP -> new Vec3(0.0D, 0.0D, -1.0D);
-            case DOWN -> new Vec3(0.0D, 0.0D, 1.0D);
-            case NORTH, SOUTH, WEST, EAST -> new Vec3(0.0D, 1.0D, 0.0D);
-        };
+        double diskRadius = Mth.clamp(radius, PaintOverlayFeature.MIN_RADIUS, PaintOverlayFeature.MAX_MANUAL_RADIUS) - 0.5D;
+        Vec3 normal = PaintSurface.normal(face);
+        PaintPreviewGeometry.disk(pos, face, diskRadius,
+                point -> appendVertex(vertices, matrix, camera, point, normal, color));
     }
 
     private static void appendVertex(VertexConsumer vertices, Matrix4f matrix, Vec3 camera,
