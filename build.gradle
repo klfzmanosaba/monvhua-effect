@@ -1,14 +1,7 @@
-buildscript {
-    repositories { mavenCentral() }
-    dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.20' }
-}
-
 plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
 }
-
-apply plugin: 'org.jetbrains.kotlin.jvm'
 
 def bumpsModVersion = gradle.startParameter.taskNames.any { taskName ->
 	def packagingTaskName = taskName.tokenize(':').last()
@@ -108,13 +101,10 @@ def axiomClientApiCompileOnly = files(axiomClientApiJar).builtBy(extractAxiomCli
 dependencies {
     if (physicsCore != null) {
         compileOnly physicsCore
-        testRuntimeOnly physicsCore
         if (providers.gradleProperty('physicsCoreRuntime').getOrElse('true') == 'true')
             runtimeOnly physicsCore
     } else {
-        def physicsApi = files(providers.gradleProperty('simplePhysicsJar').getOrElse('../inputs/mods/simplephysics-1.1.0.jar'))
-        modCompileOnly physicsApi
-        testRuntimeOnly physicsApi
+        modCompileOnly files('../inputs/mods/simplephysics-1.1.0.jar')
     }
 
 	// To change the versions see the gradle.properties file
@@ -157,8 +147,6 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	
 }
-
-apply from: 'modules/vision/vision.gradle'
 
 processResources {
 	def version = project.version

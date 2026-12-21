@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import org.joml.Matrix4f;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -53,19 +54,13 @@ public class DrawingBoardBlockEntityRenderer implements BlockEntityRenderer<Draw
         matrices.mulPose(Axis.XP.rotationDegrees(10.0F));
         matrices.translate(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
 
-        PoseStack.Pose pose = matrices.last();
+        Matrix4f matrix = matrices.last().pose();
         VertexConsumer vertices = vertexConsumers.getBuffer(RenderType.entityCutoutNoCull(entry.id));
-        vertex(vertices, pose, MIN_X, MAX_Y, CANVAS_Z, 1.0F, 0.0F);
-        vertex(vertices, pose, MAX_X, MAX_Y, CANVAS_Z, 0.0F, 0.0F);
-        vertex(vertices, pose, MAX_X, MIN_Y, CANVAS_Z, 0.0F, 1.0F);
-        vertex(vertices, pose, MIN_X, MIN_Y, CANVAS_Z, 1.0F, 1.0F);
+        vertex(vertices, matrix, MIN_X, MAX_Y, CANVAS_Z, 1.0F, 0.0F);
+        vertex(vertices, matrix, MAX_X, MAX_Y, CANVAS_Z, 0.0F, 0.0F);
+        vertex(vertices, matrix, MAX_X, MIN_Y, CANVAS_Z, 0.0F, 1.0F);
+        vertex(vertices, matrix, MIN_X, MIN_Y, CANVAS_Z, 1.0F, 1.0F);
         matrices.popPose();
-    }
-
-    public static void clearTextures() {
-        var manager = Minecraft.getInstance().getTextureManager();
-        TEXTURES.values().forEach(entry -> manager.release(entry.id));
-        TEXTURES.clear();
     }
 
     private static TextureEntry textureFor(DrawingBoardBlockEntity entity) {
@@ -76,10 +71,9 @@ public class DrawingBoardBlockEntityRenderer implements BlockEntityRenderer<Draw
             entry = new TextureEntry(id);
             TEXTURES.put(key, entry);
         }
-        if (entry.source.get() != entity || entry.version != entity.getVersion()) {
+        if (entry.version != entity.getVersion()) {
             entry.upload(entity.getCanvasWidth(), entity.getCanvasHeight(), entity.copyPixels());
             entry.version = entity.getVersion();
-            entry.source = new java.lang.ref.WeakReference<>(entity);
         }
         return entry;
     }
@@ -93,18 +87,17 @@ public class DrawingBoardBlockEntityRenderer implements BlockEntityRenderer<Draw
         };
     }
 
-    private static void vertex(VertexConsumer vertices, PoseStack.Pose pose, float x, float y, float z, float u, float v) {
-        vertices.addVertex(pose.pose(), x, y, z)
+    private static void vertex(VertexConsumer vertices, Matrix4f matrix, float x, float y, float z, float u, float v) {
+        vertices.addVertex(matrix, x, y, z)
                 .setColor(255, 255, 255, 255)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(pose, 0.0F, 0.0F, -1.0F);
+                .setNormal(0.0F, 0.0F, -1.0F);
     }
 
     private static final class TextureEntry {
         private final ResourceLocation id;
-        private java.lang.ref.WeakReference<DrawingBoardBlockEntity> source = new java.lang.ref.WeakReference<>(null);
         private DynamicTexture texture;
         private int width = -1;
         private int height = -1;

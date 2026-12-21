@@ -3,36 +3,30 @@
 	"id": "monvhua",
 	"version": "${version}",
 	"name": "魔女化拼图之一",
-	"description": "魔女化状态效果系统 + 幻视/千里眼/视线诱导/身体部件/镜像/搬运等辅助功能，由 monvhua 计分板控制阶段。",
+	"description": "魔女化状态效果系统 + 千里眼/视线诱导/身体部件/镜像/搬运等辅助功能，由 monvhua 计分板控制阶段。",
 	"authors": [
 		"kuilunfuzhe",
 		"shushuwonie"
 	],
-	"contributors": ["Momoi"],
-	"breaks": {"vision_optimize": "*"},
 	"contact": {},
 	"license": "GPL-3.0",
 	"icon": "assets/monvhua/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.kuilunfuzhe.monvhua.MonvhuaMod",
-			{"adapter": "kotlin", "value": "com.kuilunfuzhe.monvhua.magic.vision.VisionModule"}
+			"com.kuilunfuzhe.monvhua.MonvhuaMod"
 		],
 		"fabric-client-gametest": [
 			"com.kuilunfuzhe.monvhua.features.physics_preview.PhysicsPreviewGameTest"
 		],
 		"client": [
 			"com.kuilunfuzhe.monvhua.MonvhuaModClient",
-			{"adapter": "kotlin", "value": "com.kuilunfuzhe.monvhua.magic.vision.VisionClientModule"},
 			"com.kuilunfuzhe.monvhua.features.physics_preview.PhysicsPreviewClient",
 			"com.kuilunfuzhe.monvhua.features.physics_preview.CorpsePhysicsClient"
 		]
 	},
 	"mixins": [
 		"monvhua.mixins.json",
-		"vision_optimize.mixins.json",
-		{"config": "vision_optimize.client.mixins.json", "environment": "client"},
 		"monvhua.daynight.mixins.json",
         "monvhua.kom_dying_compat.mixins.json",
 		{
@@ -57,7 +51,6 @@
 		"minecraft": "~1.21.8",
 		"java": ">=21",
 		"fabric-api": "*",
-		"fabric-language-kotlin": ">=1.13.12",
 		"modernui": "*",
         "geckolib": ">=5.2.2",
         "forgeconfigapiport": "*"

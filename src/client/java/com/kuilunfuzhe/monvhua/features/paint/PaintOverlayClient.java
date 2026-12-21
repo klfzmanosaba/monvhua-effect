@@ -1,6 +1,5 @@
 package com.kuilunfuzhe.monvhua.features.paint;
 
-import com.kuilunfuzhe.monvhua.features.paint.drawingboard.client.DrawingBoardBlockEntityRenderer;
 import com.kuilunfuzhe.monvhua.mixin.SpriteContentsAccessor;
 import com.kuilunfuzhe.monvhua.features.paint.network.PaintOverlayPackets;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -2651,7 +2650,6 @@ public final class PaintOverlayClient {
     }
 
     private static void clearWorldPaintCache() {
-        DrawingBoardBlockEntityRenderer.clearTextures();
         FACE_PIXELS.clear();
         FACE_MESHES.clear();
         PENDING_TEXTURE_FACES.clear();
