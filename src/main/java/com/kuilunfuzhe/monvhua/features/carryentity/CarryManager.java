@@ -1,7 +1,6 @@
 package com.kuilunfuzhe.monvhua.features.carryentity;
 
 import com.kuilunfuzhe.monvhua.event.tag_pitch;
-import com.kuilunfuzhe.monvhua.features.floating.floating;
 import com.kuilunfuzhe.monvhua.features.swing.SwingEntity;
 import com.kuilunfuzhe.monvhua.network.carryentity.CarryPoseSyncS2CPacket;
 import com.kuilunfuzhe.monvhua.network.carryentity.PrincessHeadViewPackets;
@@ -81,7 +80,6 @@ public class CarryManager {
 		public final boolean originalSilent;
 		public final boolean originalEntityInvulnerable;
 		public final boolean originalMobAiDisabled;
-		public final boolean originalServerFloating;
 		private PrincessHeadView princessHeadView;
 
 		public CarriedEntityData(Entity entity) {
@@ -89,8 +87,7 @@ public class CarryManager {
 					entity != null && entity.isNoGravity(),
 					entity != null && entity.isSilent(),
 					entity != null && entity.isInvulnerable(),
-					entity instanceof Mob mob && mob.isNoAi(),
-					entity instanceof ServerPlayer player && floating.isFloatingServer(player.getUUID()));
+					entity instanceof Mob mob && mob.isNoAi());
 		}
 
 		public CarriedEntityData(Entity entity, boolean originalFlying, boolean originalAllowFlying, boolean originalInvulnerable) {
@@ -98,13 +95,11 @@ public class CarryManager {
 					entity != null && entity.isNoGravity(),
 					entity != null && entity.isSilent(),
 					entity != null && entity.isInvulnerable(),
-					entity instanceof Mob mob && mob.isNoAi(),
-					entity instanceof ServerPlayer player && floating.isFloatingServer(player.getUUID()));
+					entity instanceof Mob mob && mob.isNoAi());
 		}
 
 		public CarriedEntityData(Entity entity, boolean originalFlying, boolean originalAllowFlying, boolean originalInvulnerable,
-								 boolean originalNoGravity, boolean originalSilent, boolean originalEntityInvulnerable, boolean originalMobAiDisabled,
-								 boolean originalServerFloating) {
+								 boolean originalNoGravity, boolean originalSilent, boolean originalEntityInvulnerable, boolean originalMobAiDisabled) {
 			this.entity = entity;
 			this.originalFlying = originalFlying;
 			this.originalAllowFlying = originalAllowFlying;
@@ -113,7 +108,6 @@ public class CarryManager {
 			this.originalSilent = originalSilent;
 			this.originalEntityInvulnerable = originalEntityInvulnerable;
 			this.originalMobAiDisabled = originalMobAiDisabled;
-			this.originalServerFloating = originalServerFloating;
 		}
 
 		public static CarriedEntityData capture(Entity entity) {
@@ -133,8 +127,7 @@ public class CarryManager {
 					entity != null && entity.isNoGravity(),
 					entity != null && entity.isSilent(),
 					entity != null && entity.isInvulnerable(),
-					entity instanceof Mob mob && mob.isNoAi(),
-					entity instanceof ServerPlayer player && floating.isFloatingServer(player.getUUID())
+					entity instanceof Mob mob && mob.isNoAi()
 			);
 		}
 	}
@@ -310,12 +303,10 @@ public class CarryManager {
 		}
 		if (carried instanceof ServerPlayer carriedPlayer) {
 			if (data != null) {
-				floating.setServerFloating(carriedPlayer.getUUID(), data.originalServerFloating);
 				carriedPlayer.getAbilities().flying = data.originalFlying;
 				carriedPlayer.getAbilities().mayfly = data.originalAllowFlying;
 				carriedPlayer.getAbilities().invulnerable = data.originalInvulnerable;
 			} else if (!carriedPlayer.isCreative() && !carriedPlayer.isSpectator()) {
-				floating.setServerFloating(carriedPlayer.getUUID(), false);
 				carriedPlayer.getAbilities().flying = false;
 				carriedPlayer.getAbilities().mayfly = false;
 				carriedPlayer.getAbilities().invulnerable = false;

@@ -3,10 +3,13 @@
 	"id": "monvhua",
 	"version": "${version}",
 	"name": "魔女化拼图之一",
-	"description": "魔女化状态效果系统 + 千里眼/视线诱导/身体部件/镜像/搬运等辅助功能，由 monvhua 计分板控制阶段。",
+	"description": "魔女化状态效果系统 + 千里眼/视线诱导/身体部件/镜像/搬运等辅助功能，由 monvhua 计分板控制阶段；已整合『希罗的魔法』（hiromagic）的全部魔法书、物品、方块、实体与技能。",
 	"authors": [
 		"kuilunfuzhe",
 		"shushuwonie"
+	],
+	"contributors": [
+		"寒墨霜笙（hiromagic 原作者）"
 	],
 	"contact": {},
 	"license": "GPL-3.0",
@@ -14,7 +17,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.kuilunfuzhe.monvhua.MonvhuaMod"
+			"com.kuilunfuzhe.monvhua.MonvhuaMod",
+			"cn.blockforge.generated.modc6a83298.GeneratedMod"
 		],
 		"fabric-client-gametest": [
 			"com.kuilunfuzhe.monvhua.features.physics_preview.PhysicsPreviewGameTest"
@@ -22,13 +26,15 @@
 		"client": [
 			"com.kuilunfuzhe.monvhua.MonvhuaModClient",
 			"com.kuilunfuzhe.monvhua.features.physics_preview.PhysicsPreviewClient",
-			"com.kuilunfuzhe.monvhua.features.physics_preview.CorpsePhysicsClient"
+			"com.kuilunfuzhe.monvhua.features.physics_preview.CorpsePhysicsClient",
+			"cn.blockforge.generated.modc6a83298.GeneratedModClient"
 		]
 	},
 	"mixins": [
 		"monvhua.mixins.json",
 		"monvhua.daynight.mixins.json",
         "monvhua.kom_dying_compat.mixins.json",
+		"hiromagic.mixins.json",
 		{
 			"config": "monvhua.client.mixins.json",
 			"environment": "client"

@@ -46,8 +46,6 @@ import com.kuilunfuzhe.monvhua.network.chestlink.ChestLinkMappingsS2CPacket;
 import com.kuilunfuzhe.monvhua.features.chestlink.ChestLinkClientState;
 import com.kuilunfuzhe.monvhua.network.SafeClientNetworking;
 import com.kuilunfuzhe.monvhua.network.evil_eyes.EvilEyesPackets.AnchorDestroyC2S;
-import com.kuilunfuzhe.monvhua.network.floating.FullWitchTagSyncS2CPacket;
-import com.kuilunfuzhe.monvhua.network.floating.FloatingPackets;
 import com.kuilunfuzhe.monvhua.network.imitate.SilenceEffectS2CPacket;
 import com.kuilunfuzhe.monvhua.gui.CombinedConfigScreen;
 import com.kuilunfuzhe.monvhua.item.config.SecretConfig;
@@ -72,7 +70,6 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
-import com.kuilunfuzhe.monvhua.gui.hud.EnergyHud;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.player.LocalPlayer;
@@ -283,34 +280,6 @@ public class MonvhuaModClient implements ClientModInitializer {
         // 肢体部件屏幕
         MenuScreens.register(ModScreenHandlers.BODY_PART_SCREEN_HANDLER, BodyPartScreen::new);
 
-        // 漂浮魔法按键检测
-        new java.util.Timer(true).scheduleAtFixedRate(new java.util.TimerTask() {
-            private boolean lastJumpPressed = false;
-
-            @Override
-            public void run() {
-                net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-                if (client.player != null) {
-                    com.kuilunfuzhe.monvhua.features.floating.floating.tick(client.player);
-                    if (com.kuilunfuzhe.monvhua.features.floating.floating.consumeFloatingStopSync()) {
-                        SafeClientNetworking.send(new FloatingPackets.ToggleC2S(false));
-                    }
-
-                    boolean jumpPressed = client.options.keyJump.isDown();
-                    if (jumpPressed && !lastJumpPressed) {
-                        Boolean active = com.kuilunfuzhe.monvhua.features.floating.floating.onPlayerJump(client.player);
-                        if (active != null) {
-                            SafeClientNetworking.send(new FloatingPackets.ToggleC2S(active));
-                        }
-                    }
-                    lastJumpPressed = jumpPressed;
-                }
-            }
-        }, 0, 50);
-
-        // 注册漂浮魔法能量条 HUD
-        EnergyHud.register();
-
         // ===== 接收窃密配置同步包 =====
         ClientPlayNetworking.registerGlobalReceiver(SecretPackets.ConfigS2C.ID, (packet, context) -> {
             context.client().execute(() -> {
@@ -322,12 +291,6 @@ public class MonvhuaModClient implements ClientModInitializer {
             });
         });
 
-        // ===== 接收标签同步包（完全魔女化 + Floating）=====
-        ClientPlayNetworking.registerGlobalReceiver(FullWitchTagSyncS2CPacket.ID, (packet, context) -> {
-            com.kuilunfuzhe.monvhua.features.floating.floating.syncFullWitchTag(packet.hasFullWitchTag(), packet.hasFullWitchFlight());
-            com.kuilunfuzhe.monvhua.features.floating.floating.syncFloatingTag(packet.hasFloatingTag());
-//            System.out.println("§e[调试] 收到标签同步 - 完全魔女化: " + packet.hasFullWitchTag() + ", 飞行: " + packet.hasFullWitchFlight() + ", Floating: " + packet.hasFloatingTag());
-        });
         // 幻想系统客户端注册
         FantasyClientHandler.register();
         FantasyRenderer.register();

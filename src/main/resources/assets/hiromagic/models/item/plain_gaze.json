@@ -1,0 +1,118 @@
+{
+  "parent": "minecraft:block/block",
+  "gui_light": "front",
+  "textures": {
+    "particle": "hiromagic:block/gaze_socket_1",
+    "socket": "hiromagic:block/gaze_socket_1",
+    "pupil": "hiromagic:block/gaze_pupil_1"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3.89,
+        7.9
+      ],
+      "to": [
+        16,
+        12.11,
+        7.9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#socket",
+          "uv": [
+            3.04,
+            5.12,
+            14.77,
+            11.15
+          ]
+        },
+        "south": {
+          "texture": "#socket",
+          "uv": [
+            3.04,
+            5.12,
+            14.77,
+            11.15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.24,
+        5.78,
+        8.1
+      ],
+      "to": [
+        9.52,
+        9.86,
+        8.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pupil",
+          "uv": [
+            6.88,
+            6.77,
+            10.03,
+            9.76
+          ]
+        },
+        "south": {
+          "texture": "#pupil",
+          "uv": [
+            6.88,
+            6.77,
+            10.03,
+            9.76
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  }
+}

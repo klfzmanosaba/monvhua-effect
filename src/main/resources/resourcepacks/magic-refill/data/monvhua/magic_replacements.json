@@ -9,7 +9,7 @@
   },
   {
     "tag": "Floating",
-    "item": "minecraft:brush[custom_name='\"魔法：漂浮\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
+    "item": "hiromagic:float_magic[minecraft:custom_name='\"魔法：漂浮\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
   },
   {
     "tag": "Power",
@@ -41,7 +41,7 @@
   },
   {
     "tag": "LiquidControl",
-    "item": "minecraft:carrot_on_a_stick[minecraft:custom_name='\"魔法：液体操纵\"',minecraft:custom_data={is_magic:1b,liquid_control:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
+    "item": "hiromagic:liquid_magic[minecraft:custom_name='\"魔法：液体操控\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
   },
   {
     "tag": "Swap",
@@ -49,11 +49,11 @@
   },
   {
     "tag": "Vision",
-    "item": "minecraft:book[minecraft:custom_name='\"魔法：幻视\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
+    "item": "hiromagic:vision_magic[minecraft:custom_name='\"魔法：幻视\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
   },
   {
     "tag": "Sandevistan",
-    "item": "minecraft:warped_fungus_on_a_stick[minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true,minecraft:custom_name='\"魔法：过载\"',minecraft:custom_data={sandevistan:1b,is_magic:1b}]"
+    "item": "hiromagic:overload_magic[minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true,minecraft:custom_name='\"魔法：过载\"',minecraft:custom_data={is_magic:1b}]"
   },
   {
     "tag": "Perception",
@@ -82,5 +82,13 @@
   {
     "tag": "henshin",
     "item": "sundaymorph:transformation_book[minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true,minecraft:custom_name='\"魔法：变身\"',minecraft:custom_data={is_magic:1b}]"
+  },
+  {
+    "tag": "GrandWitch",
+    "item": "hiromagic:apocalypse_magic[minecraft:custom_name='\"魔法：灭世魔女\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
+  },
+  {
+    "tag": "guard",
+    "item": "hiromagic:guard_magic[minecraft:custom_name='\"魔法：看守\"',minecraft:custom_data={is_magic:1b},minecraft:item_model=\"minecraft:enchanted_book\",minecraft:enchantment_glint_override=true]"
   }
 ]

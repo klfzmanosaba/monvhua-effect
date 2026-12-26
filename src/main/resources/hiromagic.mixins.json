@@ -1,0 +1,43 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "cn.blockforge.generated.modc6a83298.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockItemNoEntryMixin",
+    "EntityFloatFallMixin",
+    "FallingBlockEntityZoneMixin",
+    "ItemStackThrowChargeMixin",
+    "LivingEntityFloatFallCapMixin",
+    "LivingEntityQuakeGravityMixin",
+    "LivingEntityStatusEffectMixin",
+    "MinecartFloatMixin",
+    "MobEntityPaintOwnerMixin",
+    "PistonHandlerZoneMixin",
+    "ServerPlayerInteractionManagerCrackMixin"
+  ],
+  "client": [
+    "CameraQuakeMixin",
+    "ClientPlayerFloatVerticalMixin",
+    "ClientPlayerInteractionManagerCrackMixin",
+    "ClientPlayerQuakeGravityMixin",
+    "CloudRendererQuakeMixin",
+    "FogRendererMixin",
+    "InGameHudEnergyBarMixin",
+    "KeyBindingPressAccess",
+    "KeyBindingSharedDispatchMixin",
+    "KeyboardInputSprintLockMixin",
+    "ClientPlayerSprintLockMixin",
+    "LiquidWalkFluidMixin",
+    "LiquidWaterWalkMixin",
+    "MinecraftClientGlowMixin",
+    "PourBipedArmMixin",
+    "PourHeldItemFirstPersonMixin",
+    "PourPlayerRendererMixin",
+    "PourRenderStateMixin",
+    "SkyRenderingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

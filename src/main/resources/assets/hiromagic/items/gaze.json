@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "hiromagic:item/gaze",
+    "tints": [
+      { "type": "minecraft:constant", "value": 16724016 }
+    ]
+  }
+}

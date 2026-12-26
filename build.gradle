@@ -104,7 +104,11 @@ dependencies {
         if (providers.gradleProperty('physicsCoreRuntime').getOrElse('true') == 'true')
             runtimeOnly physicsCore
     } else {
-        modCompileOnly files('../inputs/mods/simplephysics-1.1.0.jar')
+        // 本仓库自带 libs/simplephysics-1.1.0.jar；上游开发机把物理前置放在 ../inputs/mods，
+        // 从 GitHub 单独拉取后该外部路径不存在。优先使用外部路径，缺失时回退到仓库内 jar。
+        def simplePhysicsJar = file('../inputs/mods/simplephysics-1.1.0.jar')
+        if (!simplePhysicsJar.isFile()) simplePhysicsJar = file('libs/simplephysics-1.1.0.jar')
+        modCompileOnly files(simplePhysicsJar)
     }
 
 	// To change the versions see the gradle.properties file
@@ -114,7 +118,14 @@ dependencies {
 
 	// Axiom remains optional at runtime. The compile classpath is resolved from
 	// Modrinth so a fresh checkout does not depend on run/.fabric/processedMods.
-	axiomCompileOnlyMod "maven.modrinth:axiom:${project.axiom_version}"
+	// Axiom 仅编译期使用；本机仓库内已放置 6.1.3 的官方发布 jar 时直接使用，
+	// 避免从 Modrinth CDN 下载 45MB 大文件拖慢/卡住同步。缺失时仍回退到 Maven。
+	def localAxiomJar = file("libs/Axiom-${project.axiom_version}-for-MC${project.minecraft_version}.jar")
+	if (localAxiomJar.isFile()) {
+		axiomCompileOnlyMod files(localAxiomJar)
+	} else {
+		axiomCompileOnlyMod "maven.modrinth:axiom:${project.axiom_version}"
+	}
 	clientCompileOnly files(configurations.axiomCompileOnlyMod)
 	clientCompileOnly axiomClientApiCompileOnly
 
@@ -196,6 +207,11 @@ dependencies {
             .getOrElse('run/mods/bettercommandblockui-0.5.3-1.21.7.jar')
     modCompileOnly files(betterCommandBlockUiJar)
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	// 独立检出时没有 physicsCore 子工程，SimplePhysics 必须补进 JUnit 的运行类路径，
+	// 否则遗体相关测试会 NoClassDefFoundError: com/klfz/simplephysics/api/RagdollDefinition
+	if (findProject(':physicsCore') == null) {
+		testRuntimeOnly files("libs/simplephysics-1.1.0.jar")
+	}
 }
 
 test {

@@ -112,7 +112,6 @@
 | tag | 作用 |
 | --- | --- |
 | `MonvhuaFull` | 分数 ≥ 80 时晋升第 8 阶段；创造级飞行的前置 |
-| `Floating` | 允许双击跳跃漂浮 |
 | `Silenced` | 禁用部分物品（千里眼、昔今之镜、重力魔杖、附身、穿墙），不是全局禁魔 |
 | `Healed` | 幻想字幕系统视为分数 0 |
 | `kebao` | 允许抱起他人（非创造模式） |
@@ -141,7 +140,6 @@
 | 身体姿态编辑器 | 3D 姿态编辑、预设、世界放置与预览 | `B` / `P` 键 |
 | 动作系统 | JSON 驱动的动作、触发器与时间线引擎 | `J` 键 + 命令 |
 | 镜像 | 第三人称镜像视口，用 FBO 重新渲染世界（实现上为单视口） | `monvhua:mirror_of_then_and_now` |
-| 漂浮 | 双击跳跃漂浮、满魔女创造飞行、能量条 | 双击跳跃 |
 | 重力 | 定向受力／表面行走两种逻辑、区域重力与反转区域，配套倒置方块／流体渲染 | `monvhua:gravity_wand`、Ctrl+滚轮、Ctrl+中键 + 命令 |
 | 传送门 | 框架围成的成对光门，另有远程区块推流视图 | 方块 + 界面 |
 | 绘画与涂鸦 | 在方块面、玩家皮肤与模型上逐像素绘制、图片导入 | 画笔／喷漆罐／油漆桶 |
@@ -175,7 +173,7 @@
 
 | 默认键 | 翻译键 | 作用 | 限制 |
 | --- | --- | --- | --- |
-| `U` | `key.monvhua.config` | 打开配置中心（11 个系统页 + 阶段区间 + UI 缩放） | 仅创造模式 |
+| `U` | `key.monvhua.config` | 打开配置中心（10 个系统页 + 阶段区间 + UI 缩放） | 仅创造模式 |
 | `V` | `key.monvhua.mark` | 按主手物品分派：模仿物→区域标记；千里眼→标记实体／放置锚点；魔法棒→视线诱导；其他→查看他人背包 | 部分分支限创造 |
 | `B` | `key.monvhua.body_pose_editor` | 打开身体姿态／模型编辑器 | 部分分支限创造 |
 | `P` | `key.monvhua.body_pose_world_preview` | 切换身体姿态世界预览／放置模式 | 仅创造模式 |
@@ -185,6 +183,8 @@
 | `→` | `key.monvhua.command_panel_next` | 命令面板下一入口 | — |
 
 > `key.monvhua.config`、`command_panel_previous`、`command_panel_next` 三个翻译键在语言文件中缺失，会显示原始键名。
+
+整合的希罗的魔法（hiromagic）另注册两个按键：`V` 打开魔法轮盘（`key.hiromagic.wheel`），鼠标侧键 5 释放魔法（`key.hiromagic.cast`）。它们与 `monvhua:mark` 等原有按键分开保存；同键事件由 hiromagic 的同键分发 Mixin 补发，原版按键系统只分发一个绑定的问题不会影响两边。
 
 ### 5.2 物品一览
 
@@ -374,6 +374,24 @@
 
 保存后立即生效。首次保存前使用数据包中的 `monvhua:magic_replacements.json`，可用 `/datapack list` 核对内置包 `monvhua:magic-refill`。保存后以当前存档的规则为准，删空规则后重启仍为空。多人同时编辑遇到冲突时，先刷新再编辑。
 
+内置默认规则已把 `Floating`、`LiquidControl`、`Vision`、`Sandevistan`、`GrandWitch`、`guard` 等标签分别映射到对应的 hiromagic 魔法书，并保留 `Heal`、`Power`、`Perception` 的 hiromagic 映射；共 23 条规则，`monvhua` 的顺序以数据文件为准。
+
+---
+
+### 5.5 希罗的魔法（hiromagic，已整合）
+
+原 hiromagic 1.0.0-r179 的全部内容已并入本模组，代码位于 `src/main/java` / `src/client/java` 的 `cn.blockforge.generated.modc6a83298` 包，入口类仍由 `fabric.mod.json` 注册为附加 main/client 入口。物品、方块、实体、状态效果、数据包和资源 ID 保持 `hiromagic:` 命名空间，因此现有命令、存档、数据包和 `magic-refill` 资源包无需改 ID；这些物品只保留在原 `hiromagic:main` 创造页（“希罗的魔法”），不并入 `monvhua` 的“魔法重构”主创造页（`monvhua:main_group`）。
+
+| 类型 | 内容 |
+| --- | --- |
+| 魔法书（11 本） | `hiromagic:healing_magic`、`power_magic`、`apocalypse_magic`、`overload_magic`、`perception_magic`、`vision_magic`、`guard_magic`、`float_magic`、`liquid_magic`、`admin_magic`、`admin2_magic` |
+| 物品 | `hiromagic:empty_cursed_bottle`、`label13_potion`、`ritual_sword` |
+| 方块 | `hiromagic:gaze`、`plain_gaze`、`no_entry`（禁行方块，含区域保护） |
+| 实体 | `overload_afterimage`、`flying_door`、`thrown_weapon`、`black_hole_orb`、`liquid_orb` |
+| 状态效果 | `tredgim`、`blood_stained`、`deja_vu` |
+
+主要标签门槛与原版一致：`Heal`、`Power`、`GrandWitch`、`Sandevistan`、`Perception`、`Vision`、`guard`、`Floating`、`LiquidControl`；管理员魔法书要求 OP 等级 ≥ 2，部分漂浮高阶能力还要求 `MonvhuaFull`。`Silenced`、`Healed`、`MonvhuaFull`、`monvhua` 计分板等与 monvhua 共用同一套语义。
+
 ---
 
 ## 6. 配置与数据
@@ -391,7 +409,6 @@
 | `config/mirror_display.json` | 镜像视口尺寸与扇区角度。**源码从未接入，属死配置** |
 | `config/mirror_data.json` | 按玩家 UUID 保存的 2 个镜面槽位坐标与半径 |
 | `config/gazeguidance.json` | 视线诱导：能量上限 + 7 阶段的消耗、恢复、半径、标记上限 |
-| `config/floating.json` | 漂浮：能量上限 + 7 阶段的消耗、飞行速度、恢复 |
 | `config/gravity.json` | 重力：施加时长、伤害换算、表面移动消耗 + 8 组 7 阶段数值 |
 | `config/through.json` | 穿墙：7 阶段的速度倍率与消失延迟（负值表示禁止） |
 | `config/secret.json` | 隐秘／窃密 7 阶段的生效范围与概率 |
@@ -466,19 +483,18 @@
     最大分辨率 1024×1536 时单次全量同步约 6 MB 且无分片，广播半径 128 格会成倍放大。
 11. **消散配置共 28 个参数，其中仅 2 个可在 JSON 中配置**，其余 26 个硬编码。
 12. **骨架身体部件的 `registerControllers()` 是空实现**，没有动画控制器。
-13. **客户端漂浮检测跑在 `java.util.Timer` 线程**（每 50 ms），会跨线程访问客户端对象。
-14. 千里眼的超时退出默认被系统属性关闭；其提示文案与实际判定不一致。
-15. **未完成的批次缺少超时清理**：区域提示的选区放置只在正常完成时移除，中途放弃会残留；类似的长生命周期静态集合还有多处。
-16. 部分玩家可见文案存在编码损坏（乱码），已知出现在千里眼与相机观看模块。
-17. **多个 C2S 包缺少权限校验**：`gazeguidance` 的 `UpdateConfigC2S`（可改全服视线诱导配置）、`gravity` 的
+13. 千里眼的超时退出默认被系统属性关闭；其提示文案与实际判定不一致。
+14. **未完成的批次缺少超时清理**：区域提示的选区放置只在正常完成时移除，中途放弃会残留；类似的长生命周期静态集合还有多处。
+15. 部分玩家可见文案存在编码损坏（乱码），已知出现在千里眼与相机观看模块。
+16. **多个 C2S 包缺少权限校验**：`gazeguidance` 的 `UpdateConfigC2S`（可改全服视线诱导配置）、`gravity` 的
     `AdjustGravityC2S`／`SelectBlocksC2S`、`hot_backpack_save` 的 `RequestStateC2S`／`ApplySnapshotToSelfC2S`
     （可把他人存档套到自己身上）、传送门的 `deleteGroup`。
-18. **模仿的解锁阈值只在客户端校验**，服务端仅检查冷却；区域模仿的坐标、半径与角色名服务端不校验。
-19. `playerlist` 开关在登录时只补发 `true`、从不补发 `false`，客户端状态断线后不复位，可能出现跨服残留隐藏。
-20. **镜像实际是单视口**（注释与命名描述的「双视口」没有实现），且每帧的世界渲染开销翻倍。
-21. **画纸导入依赖 Windows 的 PowerShell + WinForms 文件选择器**，非 Windows 平台不可用且没有提示。
-22. 传送门为**单向穿越且不跨维度**；秋千的 `remove` 不还原方块；附身不接管目标血量。
-23. 受伤出血的致命一击看不到血；画板超过 65536 像素差异时整幅撤销历史被静默丢弃。
+17. **模仿的解锁阈值只在客户端校验**，服务端仅检查冷却；区域模仿的坐标、半径与角色名服务端不校验。
+18. `playerlist` 开关在登录时只补发 `true`、从不补发 `false`，客户端状态断线后不复位，可能出现跨服残留隐藏。
+19. **镜像实际是单视口**（注释与命名描述的「双视口」没有实现），且每帧的世界渲染开销翻倍。
+20. **画纸导入依赖 Windows 的 PowerShell + WinForms 文件选择器**，非 Windows 平台不可用且没有提示。
+21. 传送门为**单向穿越且不跨维度**；秋千的 `remove` 不还原方块；附身不接管目标血量。
+22. 受伤出血的致命一击看不到血；画板超过 65536 像素差异时整幅撤销历史被静默丢弃。
 
 ---
 
