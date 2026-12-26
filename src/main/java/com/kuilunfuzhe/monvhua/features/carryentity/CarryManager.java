@@ -148,10 +148,12 @@ public class CarryManager {
 		return 300;
 	}
 
+	/** Checks whether the legacy stamina rule applies to this carrier for external callers. */
 	public static boolean shouldDrainCarryExperience(ServerPlayer carrier) {
 		return CARRY_STAMINA_DRAIN_RATE > 0 && !carrier.isCreative() && carrier.getTags().contains("kebao");
 	}
 
+	/** Checks the legacy scoreboard threshold for external callers without changing the score. */
 	public static boolean hasCarryExperience(ServerPlayer carrier) {
 		return !shouldDrainCarryExperience(carrier) || getCarryStaminaScore(carrier) >= CARRY_STAMINA_DRAIN_RATE;
 	}
@@ -411,13 +413,13 @@ public class CarryManager {
 			}
 		}
 
-		// 每 20 刻消耗一次经验
 		if (CARRIED_BY.get(carried) != carrier) {
 			return;
 		}
 
 		publishPrincessHeadView(carrier, data);
 
+		/* 内置体力扣除及耗尽放下已停用。
 		if (carried instanceof LivingEntity && shouldDrainCarryExperience(carrier)) {
 			int tickCount = CARRY_STAMINA_TICK_COUNTER.merge(carrier, 1, (oldVal, v) -> oldVal + 1);
 			if (tickCount >= 20) {
@@ -433,6 +435,7 @@ public class CarryManager {
 				}
 			}
 		}
+		*/
 	}
 
 	private static int getCarryStaminaScore(ServerPlayer player) {
@@ -443,6 +446,7 @@ public class CarryManager {
 		return score == null ? 0 : score.value();
 	}
 
+	/* 内置体力扣除已停用。
 	private static void removeCarryStaminaScore(ServerPlayer player, int amount) {
 		if (amount <= 0) return;
 		Scoreboard scoreboard = player.getScoreboard();
@@ -451,6 +455,7 @@ public class CarryManager {
 		int remaining = Math.max(0, getCarryStaminaScore(player) - amount);
 		scoreboard.getOrCreatePlayerScore(player, objective).set(remaining);
 	}
+	*/
 
 	public static void cleanupForDisconnect(ServerPlayer player) {
 		CarriedEntityData carriedData = CARRIED_ENTITIES.remove(player);
