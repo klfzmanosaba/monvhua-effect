@@ -307,7 +307,7 @@
 | 命令 | 权限 | 作用 |
 | --- | --- | --- |
 | `/carry-pose_搬运姿势 [princess_公主抱\|drag_拖拽\|toggle_切换]` | 玩家 | 查询、设置或切换抱姿 |
-| `/carry-stamina-rate_搬运耐力倍率 [<amount>]` | OP | 查询或设置每秒耐力消耗（0–100） |
+| `/carry-stamina-rate_搬运耐力倍率 [<amount>]` | OP | 查询或设置外部接口使用的抱人体力阈值（0–100），内置体力控制已停用 |
 | `/carry-xp-rate_搬运经验倍率 [<amount>]` | OP | 上一命令的兼容别名 |
 | `/monvhua-carry-pose-transform_搬运姿势变换 [princess\|drag] <set_设置\|add_追加\|reset_重置> …` | 玩家 | 设置／追加被抱实体的位移与旋转 |
 | `/monvhua-carry-view-transform_搬运视角变换 [princess\|drag] <set_设置\|add_追加\|reset_重置> …` | 玩家 | 设置／追加被抱玩家的视角变换 |

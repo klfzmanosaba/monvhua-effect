@@ -1,6 +1,7 @@
 package com.kuilunfuzhe.monvhua.item;
 
 import com.kuilunfuzhe.monvhua.features.evil_eyes.Evil_Eyes;
+import com.kuilunfuzhe.monvhua.features.forensics.cards.ClueCardItems;
 import com.kuilunfuzhe.monvhua.features.forensics.physics.CorpseHistoryController;
 import com.kuilunfuzhe.monvhua.item.area_tip.AreaTipItems;
 import com.kuilunfuzhe.monvhua.item.commandpanel.CommandPanelItems;
@@ -72,6 +73,7 @@ public class ModItemGroups {
                             entries.accept(Assembly_ModItems.SKELETAL_RIGHT_LEG_ITEM);
                             entries.accept(CorpseHistoryController.History_Cortol_ITEM);
                             entries.accept(com.kuilunfuzhe.monvhua.features.forensics.physics.CorpseGrabController.ITEM);
+                            entries.accept(ClueCardItems.MANAGER);
                         })
                         .build()
         );

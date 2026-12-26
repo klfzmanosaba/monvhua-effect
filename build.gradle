@@ -174,6 +174,8 @@ def clueFolioAssets = [
 	'书页背景': 'book', '证物照片框': 'frame', '底部胶片条': 'film', '证物标题装饰': 'heading',
 	'出示按钮底-默认': 'present', '出示按钮底-悬停': 'present_hover', '出示按钮主体': 'present_label',
 	'页签底-未选中': 'tab', '页签底-选中': 'tab_red', '页签字-证物-未选中': 'evidence', '页签字-证物-选中': 'evidence_red',
+	'页签字-公开-未选中': 'public', '页签字-公开-选中': 'public_red',
+	'页签字-制卡-未选中': 'craft', '页签字-制卡-选中': 'craft_red',
 	'关闭按钮-默认': 'close', '关闭按钮-悬停': 'close_hover', '关闭按钮-按下': 'close_down',
 	'胶片箭头-左': 'left', '胶片箭头-右': 'right'
 ]

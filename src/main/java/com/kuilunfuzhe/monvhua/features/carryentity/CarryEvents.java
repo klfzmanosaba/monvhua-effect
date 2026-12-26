@@ -150,10 +150,12 @@ public class CarryEvents {
 				carrier.displayClientMessage(Component.literal("§c只能抱起活物"), false);
 				return;
 			}
+			/* 内置起抱体力检查已停用，查询接口仍可由外部调用。
 			if (!CarryManager.hasCarryExperience(carrier)) {
 				carrier.displayClientMessage(Component.literal("§c体力不足，无法抱起"), false);
 				return;
 			}
+			*/
 
 			if (target instanceof ServerPlayer carriedPlayer) {
 				if (CarryManager.CARRIED_ENTITIES.containsKey(carriedPlayer)) {
@@ -204,7 +206,7 @@ public class CarryEvents {
 			}
 		});
 
-		// stamina drain rate commands. carry-xp-rate is kept as a compatibility alias.
+		// Keep the stamina setting and its XP alias available to external integrations.
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			registerCarryTransformCommands(dispatcher);
 			dispatcher.register(Commands.literal("carry-stamina-rate_搬运耐力倍率")
@@ -359,12 +361,12 @@ public class CarryEvents {
 
 	private static int setCarryStaminaDrainRate(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx, int amount) {
 		CarryManager.CARRY_STAMINA_DRAIN_RATE = amount;
-		ctx.getSource().sendSystemMessage(Component.literal("§a抱人 stamina 消耗已设置为每秒 " + amount + " 分"));
+		ctx.getSource().sendSystemMessage(Component.literal("§a外部抱人体力阈值已设置为 " + amount + " 分，内置扣除已停用"));
 		return 1;
 	}
 
 	private static int showCarryStaminaDrainRate(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
-		ctx.getSource().sendSystemMessage(Component.literal("§e当前抱人 stamina 消耗: 每秒 " + CarryManager.CARRY_STAMINA_DRAIN_RATE + " 分"));
+		ctx.getSource().sendSystemMessage(Component.literal("§e当前外部抱人体力阈值为 " + CarryManager.CARRY_STAMINA_DRAIN_RATE + " 分，内置扣除已停用"));
 		return 1;
 	}
 }
